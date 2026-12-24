@@ -6,7 +6,7 @@ WhatsApp inbox, sales, catalogues and guided booking for Hermes Desktop. Local m
 [Install in Hermes](https://luqmanhakimmohdzolkipli.github.io/hermes-whatsapp-desk/) · [Releases](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/releases) · [Report an issue](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/issues) · [Build from source](BUILD.md)
 
 ```sh
-hermes plugins install luqmanhakimmohdzolkipli/hermes-whatsapp-desk
+hermes plugins install luqmanhakimmohdzolkipli/hermes-whatsapp-desk --no-enable
 ```
 
 Review the source and the Hermes prompts before enabling the plugin. Open **Capabilities → Plugins**, enable **WhatsApp Desk**, then open it from the sidebar. Requires a compatible Hermes Desktop (target: 1.0.8 or later). The preview images use fictional data. This is a direct GitHub install, not an official Hermes endorsement.
