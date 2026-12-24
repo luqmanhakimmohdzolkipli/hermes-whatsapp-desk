@@ -69,6 +69,31 @@ class Platform(unittest.TestCase):
             self.assertEqual(env["WHATSAPP_DM_POLICY"], "allowlist")
 
     @unittest.skipUnless(os.name == "nt", "Windows DACL")
+    def test_security_descriptor(self):
+        import win32security as sec
+        import win32api
+        import ntsecuritycon as nt
+        test = self.base / "permissions"
+        test.mkdir(mode=0o700)
+        token = sec.OpenProcessToken(win32api.GetCurrentProcess(), nt.TOKEN_QUERY)
+        try:
+            user = sec.GetTokenInformation(token, sec.TokenUser)[0]
+            owner = sec.GetTokenInformation(token, sec.TokenOwner)
+        finally:
+            token.Close()
+        sd = sec.GetNamedSecurityInfo(str(test), sec.SE_FILE_OBJECT,
+            sec.OWNER_SECURITY_INFORMATION | sec.DACL_SECURITY_INFORMATION)
+        acl = sd.GetSecurityDescriptorDacl()
+        def role(sid):
+            if sid == user:
+                return "user"
+            value = sec.ConvertSidToStringSid(sid)
+            return value if value in ("S-1-5-32-544", "S-1-5-18", "S-1-3-0", "S-1-3-4") else "other"
+        print("Permissions:", role(owner), role(sd.GetSecurityDescriptorOwner()),
+              [(acl.GetAce(i)[0], role(acl.GetAce(i)[2])) for i in range(acl.GetAceCount())], flush=True)
+        self.assertTrue(api.desk_os.safe(test))
+
+    @unittest.skipUnless(os.name == "nt", "Windows DACL")
     def test_reject_shared_files(self):
         import win32security as sec
         import ntsecuritycon as nt
