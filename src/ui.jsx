@@ -6,6 +6,7 @@ import {
   useRef,
   useReducer,
 } from "react";
+import {DealerBoard,VehicleDeal} from "./dealership.jsx";
 import * as plan from "./planner.mjs";
 import { host, ROUTES_AREA, SIDEBAR_NAV_AREA, PALETTE_AREA } from "@hermes/plugin-sdk";
 import {
@@ -1513,6 +1514,7 @@ function BusinessSetup({
             My business
           </h2>
           <small>Choose what you sell and which catalogue to use.</small>
+          {cars && <p>Give each demo car a unique reference. Save, then open Pipeline and choose a buyer for Vehicle deal. Staff review all AI-written replies, even with Auto on.</p>}
         </div>
       </div>
       <div className="wgrid">
@@ -2679,7 +2681,13 @@ function TestChat({ rt, role, run, formDirty }) {
     </>
   );
 }
-function Customer({ rt, c, run, go, formDirty }) {
+function Customer(props) {
+  const {rt,c,formDirty}=props;
+  const [opened,showDeal]=state(false);
+  if(opened)return <VehicleDeal {...props} B={B} F={F} Toggle={Toggle} useUnsaved={useUnsaved} back={()=>showDeal(false)}/>;
+  return <ProfileForm {...props} showDeal={()=>{if(canLeave(formDirty))showDeal(true)}}/>;
+}
+function ProfileForm({ rt, c, run, go, formDirty, showDeal }) {
   const d = rt.d,
     [p, set] = state({ ...c, labels: c.labels.join(", ") }),
     [memo, write] = state(""),
@@ -2699,6 +2707,7 @@ function Customer({ rt, c, run, go, formDirty }) {
         <div>
           <h3>{c.name}</h3>
           <B onClick={() => go("Inbox", c.peer)}>Open chat</B>
+          {(x.dealership(d)||c.deal)&&<B className="solid" onClick={showDeal}>Vehicle deal</B>}
           <small>
             {c.peer} · {date(c.created)}
           </small>
@@ -2772,6 +2781,7 @@ function Customer({ rt, c, run, go, formDirty }) {
         onClick={() =>
           run(() => {
             rt.act(() => {
+              if(x.dealership(d)) c.dealer=true;
               x.stage(c, p.stage, p.lostReason, d.custom);
               x.profile(c, p);
               if (c.job !== p.job || !!c.fixedJob !== !!p.fixedJob) {
@@ -2874,7 +2884,7 @@ const fieldNames = {
   hold: "Keep a slot on hold (minutes)",
   reminder: "Remind me before a booking (hours)",
 };
-function calendarIssue(cfg, dateOff) {
+function calendarIssue(cfg, dateOff, dealer) {
   const issue = (page, label, message) => ({ page, label, message });
   if (!cfg.days.length) return issue("Hours", "Monday", "Choose at least one working day.");
   if (!cfg.from || !cfg.until || cfg.until <= cfg.from)
@@ -2883,7 +2893,8 @@ function calendarIssue(cfg, dateOff) {
       cfg.from ? "End time" : "Start time",
       "End time must be later than start time.",
     );
-  for (const [key, min, max] of cal.limits) {
+  for (const [key, lower, max] of cal.limits) {
+    const min = key === "deposit" && !dealer ? 1 : lower;
     const n = cfg[key];
     if (!Number.isInteger(n) || n < min || n > max)
       return issue(
@@ -3562,6 +3573,9 @@ function SetupGuide({ rt, preview, manual, close, mark, apply, pending, rows, ed
     </div>
   );
 }
+function demoLabel(slot) {
+  return slot.unit ? ` · Demo ${slot.unit}${slot.branch ? " · " + slot.branch : ""}` : "";
+}
 function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
   const d = rt.d,
     preview = bonded || d.account === "sample",
@@ -3583,6 +3597,9 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
     [found, options] = state(null),
     [idx, pick] = state(""),
     [pending, working] = state(false),
+    dealer = d.business?.kind === "Car sales",
+    [vehicle, chooseVehicle] = state(""),
+    drive = dealer && vehicle !== ":other",
     [service, name] = state(""),
     [fee, price] = state(""),
     [count, repeat] = state(1),
@@ -3626,6 +3643,13 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
       pick("");
       selectHold("");
     },
+    selectVehicle = (ref) => {
+      clear();
+      chooseVehicle(ref);
+      name(d.business.items?.find((item) => item.ref === ref)?.title || "");
+      price("");
+      video(false);
+    },
     rpc = (req) => rt.rpc("calendar", req),
     io = { rpc, save: rt.save },
     act = (fn) =>
@@ -3666,7 +3690,7 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
       if (guidedStamp.current && guidedStamp.current !== plan.stamp(rt))
         throw Error("Workspace changed. Discard the draft and start over.");
       const value = review ? { ...plan.approve(rt, review, true), ...choices } : cfg;
-      const invalid = calendarIssue(value, dateOff);
+      const invalid = calendarIssue(value, dateOff, dealer);
       if (invalid) {
         section(invalid.page);
         warn(invalid);
@@ -3743,9 +3767,11 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
   const lookup = () =>
     act(async () => {
       x.need(!changed, "Save calendar settings first");
+      x.need(!drive || vehicle, "Select a vehicle or choose another paid appointment");
       clear();
       try {
         const times = await cal.query(d, rpc, {
+          vehicleRef: drive ? vehicle : undefined,
           staff,
           duration: a.packages?.[service] || a.duration,
           visit,
@@ -3877,7 +3903,9 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                     Limit per person.{" "}
                     {cfg.deposit > 0 && cfg.deposit <= 100
                       ? `For a RM100 booking, verify RM${cfg.deposit} before confirming.`
-                      : "Enter a deposit from 1% to 100%."}
+                      : dealer && cfg.deposit === 0
+                        ? "Only free test drives. Set a percentage to allow paid bookings."
+                        : "Enter a deposit from 1% to 100%."}
                   </small>
                   <div className="wcpair">
                     {num("notice", "Minimum notice (hours)")}
@@ -4025,11 +4053,29 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
           {calendar.map((b) => (
             <small key={b.id}>
               {cal.wall(b.start, a.zone)} · {b.staff || "Team"} ·{" "}
-              {b.expires ? "Hold" : b.done || b.sync || "Local"}
+              {b.expires ? "Hold" : b.done || b.sync || "Local"}{demoLabel(b)}
             </small>
           ))}
           <fieldset disabled={pending || changed}>
             <legend>{c ? "Schedule for " + c.name : "Check availability"}</legend>
+            {dealer && (
+              <label className="wfld">
+                Test drive vehicle
+                <select
+                  aria-label="Test drive vehicle"
+                  value={vehicle}
+                  onChange={(e) => selectVehicle(e.target.value)}
+                >
+                  <option value="">Choose a demo unit</option>
+                  {d.business.items?.filter((item) => cat.available(item, now)).map((item) => (
+                    <option key={item.ref} value={item.ref}>
+                      {item.title} · Demo {item.ref}{item.area ? " · " + item.area : ""}
+                    </option>
+                  ))}
+                  <option value=":other">Other paid appointment (no vehicle)</option>
+                </select>
+              </label>
+            )}
             <div className="wgrid">
               <F
                 label="Staff member"
@@ -4043,11 +4089,12 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
               />
               <F
                 label="Service or package"
-                list="w-services"
+                readOnly={drive}
+                list={dealer ? undefined : "w-services"}
                 value={service}
                 set={(v) => {
                   name(v);
-                  clear();
+                  if (!held || !dealer) clear();
                 }}
               />
               <datalist id="w-services">
@@ -4065,10 +4112,10 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                 clear();
               }}
             />
-            {!visit && a.destination.startsWith("google:") && (
+            {!drive && !visit && a.destination.startsWith("google:") && (
               <Toggle label="Create Google Meet link" value={meet} set={video} />
             )}
-            <B onClick={lookup}>Find times</B>
+            <B disabled={drive && !vehicle} onClick={lookup}>Find times</B>
             {found &&
               (!found.length ? (
                 <p>No matching slots.</p>
@@ -4098,7 +4145,7 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                   <B
                     onClick={() =>
                       act(async () => {
-                        const h = await x.holdTime(d, c, selected, io);
+                        const h = await x.holdTime(d, c, { ...selected, appointment: !drive }, io);
                         clear();
                         selectHold(h.id);
                       })
@@ -4112,10 +4159,12 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                   .map((h) => (
                     <div key={h.id}>
                       <small>
-                        {h.time} · Held until {new Date(h.expires).toLocaleString()}
+                        {h.time}{demoLabel(h)} · Held until {new Date(h.expires).toLocaleString()}
                       </small>
                       <B
                         onClick={() => {
+                          if (dealer && vehicle !== (h.vehicleRef || ":other"))
+                            selectVehicle(h.vehicleRef || ":other");
                           selectHold(h.id);
                           travel(h.visit);
                         }}
@@ -4128,8 +4177,9 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                   <>
                     <p>
                       {selected.time} · {selected.staff} · {(selected.end - selected.start) / 60000}{" "}
-                      minutes
+                      minutes{demoLabel(selected)}
                     </p>
+                    {drive && <small>Enter 0 for a free test drive or the full fee for a paid drive.</small>}
                     <div className="wgrid">
                       <F label="Package total (RM)" inputMode="decimal" value={fee} set={price} />
                       <F
@@ -4140,8 +4190,10 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                       />
                     </div>
                     <small>
-                      {a.deposit}% required from verified payments. Weekly sessions share one
-                      deposit. No invitation is sent automatically.
+                      {a.deposit
+                        ? `${a.deposit}% deposit on paid bookings from verified payments. Weekly sessions share one deposit.`
+                        : "Paid bookings require a deposit percentage in Calendar settings."}
+                      {" "}No invitation is sent automatically.
                     </small>
                     <B
                       onClick={() =>
@@ -4150,9 +4202,11 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                           const [rm, sen = ""] = fee.split("."),
                             cents = Number(rm + sen.padEnd(2, "0"));
                           x.need(service.trim() && selected, "Choose the service and slot");
+                          const free = drive && cents === 0;
+                          const terms = free ? "Free test drive" : `Required deposit: ${money(cal.deposit(d, cents))}`;
                           if (
                             !confirm(
-                              `Confirm ${count} session(s) for ${c.name} starting ${selected.time} with ${selected.staff}? Required deposit: ${money(cal.deposit(d, cents))}. ${selected.visit ? "Confirm travel approval." : ""}`,
+                              `Confirm ${count} session(s) for ${c.name} starting ${selected.time} with ${selected.staff}${demoLabel(selected)}? ${terms}. ${selected.visit ? "Confirm travel approval." : ""}`,
                             )
                           )
                             return;
@@ -4160,17 +4214,23 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                             d,
                             c,
                             selected,
-                            { approved: true, service, fee: cents, count, meet, hold: held },
+                            {
+                              approved: true, service, fee: cents, count, meet, hold: held,
+                              vehicleRef: drive ? vehicle : undefined,
+                            },
                             io,
                           );
                           clear();
                           price("");
                           name("");
+                          chooseVehicle("");
                           say("Booking verified");
                         })
                       }
                     >
-                      Confirm paid booking
+                      {drive && /^0+(\.0{1,2})?$/.test(fee)
+                        ? "Confirm free test drive"
+                        : "Confirm paid booking"}
                     </B>
                   </>
                 )}
@@ -4182,7 +4242,7 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                         {b.service} · {cal.wall(b.start, a.zone)}
                       </b>
                       <small>
-                        {b.staff} · {b.done || b.sync}
+                        {b.staff} · {b.done || b.sync}{demoLabel(b)}
                       </small>
                       {b.sync === "Verified" && !b.done && (
                         <>
@@ -4206,12 +4266,12 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                               ))
                             ) : (
                               <>
-                                {selected && !held && (
+                                {selected && !held && selected.vehicleRef === b.vehicleRef && (
                                   <B
                                     onClick={() =>
                                       act(async () => {
                                         if (
-                                          confirm("Move this session to " + selected.time + "?")
+                                          confirm("Move this session to " + selected.time + demoLabel(b) + "?")
                                         ) {
                                           await x.changeTime(d, c, b, selected, true, io);
                                           clear();
@@ -4420,6 +4480,7 @@ function CasePage(props) {
                 {date(t.at)}
               </b>
               {t.text}
+              {t.owner && <small>Advisor: {t.owner} · Private reminder only</small>}
               <B
                 onClick={() =>
                   props.run(
@@ -4479,6 +4540,7 @@ function Business({ rt, c, page, run, go, formDirty, select }) {
     page === "Bookings" ? otherDirty : formDirty,
     Object.keys(form).some((k) => (form[k] ?? "") !== (saved.current[k] ?? "")),
   );
+  if (page === "Pipeline" && x.dealership(d)) return <DealerBoard {...{d,go,B}}/>;
   if (page === "Pipeline")
     return (
       <>
@@ -4700,7 +4762,7 @@ function Finance({ d, c, change: save, formDirty }) {
           value={form.target ?? "auto"}
           onChange={(e) => bind("target").set(e.target.value)}
         >
-          <option value="auto">Oldest unpaid invoices first</option>
+          <option value="auto">{c.deal ? "Oldest non-vehicle invoices first" : "Oldest unpaid invoices first"}</option>
           <option value="">Keep as credit</option>
           {invoices
             .filter((b) => b.balance)
@@ -4913,13 +4975,13 @@ function Finance({ d, c, change: save, formDirty }) {
             onClick={() =>
               saveFile(
                 "invoice.txt",
-                `Invoice ${b.id}\n${stamp(b.at)}\n${b.customer}\n${b.service}\nTotal ${money(b.amount)}\nPaid ${money(b.paid)}\nBalance ${money(b.balance)}`,
+                `${b.voided ? "VOID · " : ""}Invoice ${b.id}\n${stamp(b.at)}\n${b.customer}\n${b.service}\nTotal ${money(b.amount)}\nPaid ${money(b.paid)}\nBalance ${money(b.balance)}`,
               )
             }
           >
-            {b.service} · {money(b.balance)} due
+            {b.service} · {b.voided ? "Void" : money(b.balance)+" due"}
           </B>
-          {b.balance > 0 &&
+          {!b.order && b.balance > 0 &&
             payments.some(
               (p) => p.remaining && x.creditFor(c, statement, p, b.service).billable > 0,
             ) && (
@@ -6731,7 +6793,7 @@ function Screen({ ctx, acct, switchTo }) {
             <TestChat {...props} formDirty={childDirty} />
           ) : page === "Customer details" ? (
             d.chats.some((a) => a.peer === detail) ? (
-              <Customer
+              <Customer key={detail}
                 {...props}
                 c={d.chats.find((a) => a.peer === detail)}
                 formDirty={childDirty}

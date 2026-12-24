@@ -1,6 +1,6 @@
 # WhatsApp Desk for Hermes Desktop
 
-**Independent community beta · 5.3.0 · MIT**
+**Independent community beta · 5.4.0 · MIT**
 WhatsApp inbox, sales, catalogues and guided booking for Hermes Desktop. Local Windows and macOS beta.
 
 [Install in Hermes](https://luqmanhakimmohdzolkipli.github.io/hermes-whatsapp-desk/) · [Releases](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/releases) · [Report an issue](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/issues) · [Build from source](BUILD.md)
@@ -19,6 +19,15 @@ Review the source and the Hermes prompts before enabling the plugin. Open **Capa
 4. For a live test, use a dedicated test account, an authorized test contact and **Manual** mode. Check your provider terms and permission to process data first. Connect only an account you control. Authorize any QR scan yourself. **Disconnect** stops the connection; **Unpair** removes its link. Do not use a second active bridge for the same account.
 
 ![Review of a fictional weekly schedule](docs/week.png)
+
+## Car sales
+
+1. In **Catalogue**, choose **Car sales**. Add each demo car with its own unique reference, branch, price and availability. Only listings with the Sale offer can be used for a vehicle order. Save the catalogue. Keep stock current. Selecting this business never grants Auto Reply or financial authority. All free-form dealership replies require a person to review them, even if the agent chooses Service instead of Sales. Only a pre-approved fixed Quick reply can be eligible for automatic delivery.
+2. In **Pipeline**, choose the buyer. Use the customer profile for name, budget, interest, preferences and owner. In **Bookings**, select the same buyer and use a specific demo unit for the drive. A time suggestion is not a reservation. After attendance, see **Follow-ups** for the private advisor task. No reminder sends a WhatsApp message. New buyer turns invalidate old reminders.
+3. Open **Pipeline → buyer → Vehicle deal**. Verify the approved price and record any trade-in review. For financing, adapt the example checklist to your requirements. Record only the document status and opaque staff references. Do not put identity documents, banking codes or income details into chat, notes, labels or references. Record permission for the named lender, the external submission receipt and the lender’s decision separately. Withdrawal stops further progress on the application. Notify the recipient separately.
+4. Create an order using the dealership’s unique **retail** stock ID. This reserves that ID inside this workspace only. Record verified credit against that invoice. Test-drive deposits and generic credits cannot settle it. Only mark settled once it is fully paid. Record registration and the signed collection receipt, including delegated authority when needed. Open or resolve an after-sales ticket here.
+
+These are local staff records, not lender, inventory, registry, payment or document-storage integrations. Updating a status does not submit an application, notify a lender, transfer money, alter your external stock system, issue a refund or authorize a vehicle release. Reconcile those records separately. If payment is reversed after delivery, keep the collection history and investigate the flagged sale. Enabling **Car sales** does not reclassify older generic payments as vehicle orders.
 
 ## Windows setup
 

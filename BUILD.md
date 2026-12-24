@@ -6,9 +6,11 @@ Use Node 26 and a clean checkout. End users do not need this step. The SDK, Reac
 npm install --ignore-scripts --no-save --no-package-lock esbuild@0.28.2 lucide-react@0.577.0 fflate@0.8.3
 node build.cjs
 git diff --exit-code -- desktop/plugin.js
-node --test src/public.test.mjs
+node --test --test-concurrency=1 src/public.test.mjs tests/*.test.mjs
 hermes plugins validate .
 ```
+
+To exercise the checked-in renderer with local Chrome, add the versions of React, React DOM and Playwright Core listed in `.github/workflows/windows.yml` to the same npm install command. Run `node tests/desktop.cjs` and `node tests/dealership.cjs` separately. The fixtures use synthetic customers and intercept requests.
 
 If testing changes, use an isolated Hermes home. Never use a live account as a test fixture.
 

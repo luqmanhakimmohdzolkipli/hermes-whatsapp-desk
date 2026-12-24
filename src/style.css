@@ -1,3 +1,15 @@
+
+.wdesk .wd-board,.wdesk .wd-deal,.wdesk .wd-person,.wdesk .wd-banner {
+ display:grid; grid-template-columns:minmax(0,1fr); gap:12px;overflow-wrap:anywhere;
+}
+.wdesk .wd-person{gap:3px;justify-items:start}
+.wdesk .wd-banner{background:var(--wash);padding:16px;gap:5px;border-radius:14px}
+.wdesk .wd-banner h3{color:var(--accent);font-size:19px}
+.wdesk .wd-deal .wcard{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.wdesk .wd-verify{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;position:sticky;top:0;z-index:2}
+.wdesk .wd-deal .wb{white-space:normal;min-height:36px}
+.wdesk .wd-deal :is(input,select){max-width:100%}
+.wdesk .wd-deal details > * + *{margin-top:10px}
 .wdesk {
   --bg: #f7f9f8;
   --card: #fff;

@@ -1,3 +1,5 @@
+import { available } from "./routing.mjs";
+
 export const limits = [
   ["duration", 1, 1440],
   ["notice", 0, 2160],
@@ -5,7 +7,7 @@ export const limits = [
   ["limit", 1, 100],
   ["buffer", 0, 720],
   ["travel", 0, 720],
-  ["deposit", 1, 100],
+  ["deposit", 0, 100],
   ["hold", 1, 1440],
   ["reminder", 1, 720],
 ];
@@ -117,6 +119,20 @@ export function settings(s) {
   );
   return a;
 }
+// One physical demo per catalogue reference. Neither the service label nor a
+// caller-supplied unit alias can create another copy of the same vehicle.
+export function drive(d, choice, now, required = false) {
+  const { vehicleRef, unit, branch } = choice;
+  if (!required && vehicleRef === undefined && unit === undefined && !choice.testDrive) return {};
+  const car = d.business?.kind === "Car sales" &&
+    d.business.items?.find((item) => item.ref === vehicleRef);
+  check(car && vehicleRef && available(car, now), "Choose an available catalogue vehicle");
+  check(unit === undefined || unit === car.ref, "Demo unit changed. Choose the vehicle again.");
+  const location = (car.area || "").trim();
+  check(branch === undefined || branch === location, "Vehicle branch changed. Check the location.");
+  return { vehicleRef: car.ref, unit: car.ref, branch: location };
+}
+
 export function local(d, now) {
   return d.chats.flatMap((c) => [
     ...(c.bookings || [])
@@ -133,6 +149,7 @@ export function slots(d, now, busy, opts = {}) {
   if (!d.schedule?.enabled) return [];
   const a = settings(d.schedule);
   check(!a.sources.length || Array.isArray(busy), "Calendar offline. Check manually.");
+  const vehicle = drive(d, opts, now);
   const events = local(d, now).filter((b) => !opts.ignore || b.id !== opts.ignore);
   const all = [...events, ...(busy || [])];
   check(
@@ -190,13 +207,14 @@ export function slots(d, now, busy, opts = {}) {
       if (
         all.some(
           (b) =>
-            (!b.staff || b.staff === who) &&
+            (!b.staff || b.staff === who ||
+              (vehicle.unit && (b.unit || b.vehicleRef)?.toLowerCase() === vehicle.unit.toLowerCase())) &&
             start < b.end + padding + (b.visit && !opts.visit ? a.travel * minute : 0) &&
             b.start < end + padding + (b.visit && !opts.visit ? a.travel * minute : 0),
         )
       )
         continue;
-      result.push({ start, end, staff: who, visit: !!opts.visit, time });
+      result.push({ start, end, staff: who, visit: !!opts.visit, time, ...vehicle });
     }
   }
   return result;
@@ -252,13 +270,16 @@ export async function options(d, read, opts) {
 }
 export function deposit(d, cents) {
   check(Number.isSafeInteger(cents) && cents > 0 && cents < 1e13, "Enter the full fee");
-  return Math.ceil((settings(d.schedule).deposit * cents) / 100);
+  const rate = settings(d.schedule).deposit;
+  check(rate > 0, "Set a deposit percentage before making a paid booking");
+  return Math.ceil((rate * cents) / 100);
 }
 export async function checkSlot(d, slot, read, now = Date.now(), ignore) {
   const duration = (slot.end - slot.start) / minute,
+    vehicle = drive(d, slot, now),
     policy = d.policy;
   const okay = (
-    await query(d, read, { staff: slot.staff, duration, visit: slot.visit, ignore }, now)
+    await query(d, read, { ...vehicle, staff: slot.staff, duration, visit: slot.visit, ignore }, now)
   ).find((b) => b.start === slot.start && b.end === slot.end && b.staff === slot.staff);
   check(okay && policy === d.policy, "Slot changed or busy. Refresh the calendar.");
   return okay;
@@ -278,12 +299,15 @@ export function agenda(d, anchor, view, now = Date.now()) {
     .sort((a, b) => a.start - b.start);
 }
 export async function hold(d, c, slot, read, now = Date.now()) {
-  const rev = c.rev;
-  const checked = await checkSlot(d, slot, read, now);
+  slot = { ...slot };
+  const rev = c.rev, policy = d.policy;
+  const vehicle = drive(d, slot, now, d.business?.kind === "Car sales" && slot.appointment !== true);
+  const checked = await checkSlot(d, { ...slot, ...vehicle }, read, now);
   check(
     c.rev === rev &&
       d.chats.includes(c) &&
-      slots(d, now, [], { duration: (slot.end - slot.start) / minute, visit: slot.visit }).some(
+      policy === d.policy &&
+      slots(d, now, [], { ...vehicle, duration: (slot.end - slot.start) / minute, visit: slot.visit }).some(
         (b) => b.start === slot.start && b.staff === slot.staff,
       ),
     "Customer or slot changed",

@@ -22,9 +22,11 @@ jobs:
       - name: Install isolated test dependencies
         run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund esbuild@0.28.2 react@19.2.0 react-dom@19.2.0 playwright-core@1.56.1 lucide-react@0.577.0 fflate@0.8.3
       - name: Test checked-in sources
-        run: node --test src/public.test.mjs
+        run: node --test --test-concurrency=1 src/public.test.mjs tests/*.test.mjs
       - name: Exercise the published plugin in Chrome
         run: node tests/desktop.cjs
+      - name: Exercise the dealership journey offline
+        run: node tests/dealership.cjs
       - name: Build on Windows
         run: node build.cjs
       - name: Verify deterministic bundle

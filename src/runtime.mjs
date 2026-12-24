@@ -1225,7 +1225,7 @@ export function session(ctx, host, acct, draw) {
           valid();
           stopTyping();
           progress("Checking permission");
-          x.verifyRoute(d, c);
+          x.verifyAuto(d, c, { text, part });
           if (c.slotOffer?.key === c.trigger) {
             await x.checkOffer(d, c, (req) => rpc("calendar", req));
             valid();
@@ -1521,7 +1521,7 @@ export function session(ctx, host, acct, draw) {
         }
         x.fresh(d, row);
         x.need(!dead && (!row.auto || live), "Paused");
-        if (row.auto) x.verifyRoute(d, c);
+        if (row.auto) x.verifyAuto(d, c, row);
         return api("send", out);
       },
       save,
