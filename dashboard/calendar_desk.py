@@ -9,6 +9,15 @@ import uuid
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import quote
+import sys
+import importlib.util
+
+# The dashboard imports this file by path, not as a package. Never resolve
+# helper code from the current working directory or amend the host's sys.path.
+_spec = importlib.util.spec_from_file_location("desk_os", Path(__file__).with_name("desk_os.py"))
+desk_os = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(desk_os)
+
 
 
 def require(v, msg="Calendar unavailable. Check permissions and selected calendars."):
@@ -30,11 +39,10 @@ def private(p):
     require(
         p.resolve() == p
         and p.is_file()
-        and p.stat().st_uid == os.getuid()
+        and desk_os.safe(p)
         and p.stat().st_nlink == 1
-        and not p.stat().st_mode & 0o077
     )
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8-sig"))
 
 
 def put(p, data):
@@ -168,7 +176,7 @@ class Google:
             raise ValueError("Check time zone") from None
         try:
             with os.fdopen(
-                os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600),
+                os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600),
                 "w",
             ) as out:
                 json.dump({"pending": True}, out)
@@ -208,12 +216,12 @@ class Apple:
     def run(self, req):
         import subprocess
 
+        require(sys.platform == "darwin", "Apple Calendar requires macOS.")
         binary = Path(__file__).resolve().with_name("DeskCalendar")
         require(
             binary.is_file()
             and binary.resolve() == binary
-            and binary.stat().st_uid == os.getuid()
-            and not binary.stat().st_mode & 0o022,
+            and desk_os.safe(binary, 0o022),
             "Install the checked Apple Calendar helper.",
         )
         p = subprocess.run(
@@ -246,14 +254,14 @@ class Hub:
         require(
             isinstance(account, str)
             and re.fullmatch("[a-zA-Z0-9_-]{1,64}", account)
-            and account != "sample"
+            and account != "sample" and desk_os.allowed_name(account)
         )
         base = Path(base).resolve()
         self.root = base / "desk-calendars" / account
         for p in [self.root.parent, self.root]:
             require(p.resolve() == p)
             p.mkdir(mode=0o700, exist_ok=True)
-            require(p.stat().st_uid == os.getuid() and not p.stat().st_mode & 0o077)
+            require(desk_os.safe(p, 0o077))
         self.apple = Apple(self.root)
         self.google = Google(self.root)
         self.cache = self.root / "ids.json"

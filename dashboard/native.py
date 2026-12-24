@@ -15,6 +15,7 @@ from pathlib import Path
 from asyncio import create_subprocess_exec as spawn
 from control import Desk, check, now, workflow_evt
 from pilot import linked_bridge
+import desk_os
 
 
 class Refused(ValueError):
@@ -27,11 +28,7 @@ def require(cond, msg):
 
 
 def node_env():
-    return {
-        k: os.environ[k]
-        for k in ("HOME", "PATH", "LANG", "TMPDIR", "USER")
-        if k in os.environ
-    } | {
+    return desk_os.env() | {
         "WHATSAPP_MODE": "bot",
         "WHATSAPP_DM_POLICY": "allowlist",
         "WHATSAPP_GROUP_POLICY": "disabled",
@@ -49,7 +46,7 @@ def node():
 def account_info(path):
     f = path / "creds.json"
     check(path.resolve() == path and not f.is_symlink() and f.is_file())
-    me = json.loads(f.read_text()).get("me") or {}
+    me = json.loads(f.read_text(encoding="utf-8")).get("me") or {}
     jid = me.get("id") or ""
     check(re.fullmatch(r"[0-9]{5,20}(?::[0-9]+)?@s[.]whatsapp[.]net", jid))
     return {
@@ -112,7 +109,7 @@ class Pair:
                 stdout=-1,
                 stderr=-3,
                 stdin=-3,
-                umask=0o077,
+                **({"creationflags": 0x08000000} if desk_os.WINDOWS else {"umask": 0o077}),
             )
         except BaseException:
             shutil.rmtree(self.stage)
@@ -363,17 +360,17 @@ async def unpair(path, bridge, number, script, confirmation=None):
     check(
         account_info(path)["number"] == number
         and path.is_dir()
-        and path.stat().st_uid == os.getuid()
+        and desk_os.safe(path, 0)
     )
     check(
         all(
-            not p.is_symlink() and p.is_file() and p.stat().st_uid == os.getuid()
+            not p.is_symlink() and p.is_file() and desk_os.safe(p, 0)
             for p in path.iterdir()
         )
     )
     old = path.stat()
     pending = path / ".desk-logout"
-    jid = json.loads((path / "creds.json").read_text())["me"]["id"]
+    jid = json.loads((path / "creds.json").read_text(encoding="utf-8"))["me"]["id"]
 
     def result(status):
         text = "Logout requested." if status == "requested" else "Logout uncertain."
@@ -384,7 +381,7 @@ async def unpair(path, bridge, number, script, confirmation=None):
         )
 
     if pending.exists():
-        data = json.loads(pending.read_text())
+        data = json.loads(pending.read_text(encoding="utf-8"))
         check(data["jid"] == jid and data["status"] in ("requested", "uncertain"))
         if confirmation is None:
             return result(data["status"])
@@ -412,7 +409,7 @@ async def unpair(path, bridge, number, script, confirmation=None):
         stdout=-3,
         stderr=-3,
         env=node_env(),
-        umask=0o077,
+        **({"creationflags": 0x08000000} if desk_os.WINDOWS else {"umask": 0o077}),
     )
     try:
         require(
@@ -428,7 +425,7 @@ async def unpair(path, bridge, number, script, confirmation=None):
     check(
         os.path.samestat(old, path.stat())
         and account_info(path)["number"] == number
-        and json.loads((path / "creds.json").read_text())["me"]["id"] == jid
+        and json.loads((path / "creds.json").read_text(encoding="utf-8"))["me"]["id"] == jid
     )
     with tempfile.NamedTemporaryFile("w", dir=path, delete=False) as f:
         json.dump(dict(jid=jid, status="requested"), f)
@@ -475,7 +472,7 @@ RIGHTS = {
 def nondefault(v):
     return (
         isinstance(v, str)
-        and v != "default"
+        and v != "default" and desk_os.allowed_name(v)
         and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,45}", v)
     )
 
@@ -723,7 +720,7 @@ class SecureDesk(Desk):
                 return set()
             with path.open("rb") as stream:
                 st = os.fstat(stream.fileno())
-                if st.st_uid != os.getuid() or st.st_mode & 0o077 or st.st_size > 65536:
+                if not desk_os.safe(path, opened=st) or st.st_size > 65536:
                     return set()
                 cfg = json.load(stream)
             if (
@@ -972,7 +969,7 @@ def exclusive(a):
 
         require(
             pid.is_file()
-            and pid.stat().st_uid == os.getuid()
+            and desk_os.safe(pid, 0)
             and pid.stat().st_nlink == 1,
             review,
         )
@@ -1003,6 +1000,7 @@ class Worker:
             and home.name == profile
             and route in ("whatsapp", "whatsapp_cloud")
             and re.fullmatch("[a-z][a-z0-9_-]{1,45}", account)
+            and desk_os.allowed_name(account)
             and account not in ("sample", "simulation", "personal")
         )
         self.root = root
@@ -1080,9 +1078,8 @@ class Worker:
             and not pc.enabled
             and not marker.is_symlink()
             and marker.is_file()
-            and marker.stat().st_uid == os.getuid()
-            and not marker.stat().st_mode & 0o022
-            and marker.read_text() == self.profile
+            and desk_os.safe(marker, 0o022)
+            and marker.read_text(encoding="utf-8") == self.profile
             and not any(
                 v in (pc.extra or {})
                 for v in ("allow_from", "allowFrom", "dm_policy", "dmPolicy")
@@ -1310,6 +1307,42 @@ class Worker:
             self.locked = False
 
 
+class WindowsInput:
+    def __init__(self, fd):
+        import msvcrt
+        self.fd = fd
+        msvcrt.setmode(fd, os.O_BINARY)
+        self.handle = msvcrt.get_osfhandle(fd)
+        self.buffer = bytearray()
+
+    async def readline(self):
+        import win32pipe
+        import pywintypes
+        start = 0
+        while True:
+            i = self.buffer.find(b"\n", start)
+            if i >= 0:
+                line = bytes(self.buffer[:i+1])
+                del self.buffer[:i+1]
+                return line
+            start = len(self.buffer)
+            if start >= desk_os.LIMIT:
+                raise ValueError("Desk message too long")
+            try:
+                available = win32pipe.PeekNamedPipe(self.handle, 0)[1]
+            except pywintypes.error as e:
+                if e.winerror in (109, 232, 233):
+                    return b""
+                raise
+            if not available:
+                await asyncio.sleep(0.025)
+                continue
+            chunk = os.read(self.fd, min(65536, available, desk_os.LIMIT - start))
+            if not chunk:
+                return b""
+            self.buffer.extend(chunk)
+
+
 async def serve():
     # Reserve stdout for the private pipe. Never send connector diagnostics to the app.
     os.umask(0o077)
@@ -1321,15 +1354,22 @@ async def serve():
     from hermes_cli.env_loader import load_hermes_dotenv
 
     load_hermes_dotenv(hermes_home=home, project_env=home / ".env")
-    reader = asyncio.StreamReader(limit=23000000)
-    transport, _ = await asyncio.get_running_loop().connect_read_pipe(
-        lambda: asyncio.StreamReaderProtocol(reader), sys.stdin.buffer
-    )
+    if desk_os.WINDOWS:
+        # A Windows anonymous stdin pipe is synchronous, not an overlapped
+        # Proactor handle. Peek before bounded reads so idle expiry stays live.
+        reader = WindowsInput(sys.stdin.fileno())
+        transport = None
+    else:
+        reader = asyncio.StreamReader(limit=desk_os.LIMIT)
+        transport, _ = await asyncio.get_running_loop().connect_read_pipe(
+            lambda: asyncio.StreamReaderProtocol(reader), sys.stdin.buffer
+        )
     try:
         while True:
             line = await asyncio.wait_for(reader.readline(), 45)
             if not line:
                 break
+            op = None
             try:
                 msg = json.loads(line)
                 op = msg["op"]
@@ -1347,7 +1387,8 @@ async def serve():
             ):
                 break
     finally:
-        transport.close()
+        if transport is not None:
+            transport.close()
         await w.close()
 
 

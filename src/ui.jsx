@@ -3026,6 +3026,8 @@ function Availability({ cfg, update }) {
     </div>
   );
 }
+const appleAvailable = () => /^Mac/i.test(globalThis.navigator?.platform || "");
+
 function CalendarSources({ cfg, rows, update, preview, editable, load }) {
   const people = String(cfg.staff)
       .split(",")
@@ -3056,7 +3058,8 @@ function CalendarSources({ cfg, rows, update, preview, editable, load }) {
             : "Connect WhatsApp in Accounts to link calendars."}
         </small>
       )}
-      {["google", "apple"].map((provider) => {
+      {!appleAvailable() && <small>Apple Calendar requires macOS. Use Desk or Google Calendar here.</small>}
+      {(appleAvailable() ? ["google", "apple"] : ["google"]).map((provider) => {
         const items = rows.filter((row) => row.provider === provider),
           title = providerName(provider);
         return (
@@ -3391,7 +3394,7 @@ function SetupGuide({ rt, preview, manual, close, mark, apply, pending, rows, ed
               <p>
                 {draft.sources.length
                   ? "Save confirmed bookings to: " + destination
-                  : "Add Google or Apple if you book elsewhere."}
+                  : `Add ${appleAvailable() ? "Google or Apple" : "Google"} if you book elsewhere.`}
               </p>
             </div>
             <B aria-expanded={selecting} onClick={() => toggle(!selecting)}>
@@ -3854,7 +3857,7 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
                     <small>
                       {cfg.sources.length
                         ? `Desk will also check ${cfg.sources.length} selected calendar${cfg.sources.length === 1 ? "" : "s"}.`
-                        : "Only Desk bookings and holds are checked. Add Google or Apple under Calendars if you book elsewhere."}
+                        : `Only Desk bookings and holds are checked. Add ${appleAvailable() ? "Google or Apple" : "Google"} under Calendars if you book elsewhere.`}
                     </small>
                   )}
                 </>

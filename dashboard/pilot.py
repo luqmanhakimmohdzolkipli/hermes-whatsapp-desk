@@ -3,9 +3,16 @@
 import json
 import os
 import re
-import sys
-import subprocess
 from pathlib import Path
+import importlib.util
+
+# The dashboard imports this file by path, not as a package. Never resolve
+# helper code from the current working directory or amend the host's sys.path.
+_spec = importlib.util.spec_from_file_location("desk_os", Path(__file__).with_name("desk_os.py"))
+desk_os = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(desk_os)
+
+WINDOWS = desk_os.WINDOWS
 
 
 class PilotError(ValueError):
@@ -121,7 +128,7 @@ def linked_bridge(base, source):
             if not matched:
                 continue
         if any(
-            p.is_symlink() or p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o022
+            not desk_os.safe(p, 0o022)
             for p in (
                 root,
                 root / "scripts",
@@ -136,7 +143,9 @@ def linked_bridge(base, source):
 
 
 def ordered_runtimes(base):
-    options = list((base / "installs").glob("*/environments/*/venv/bin/python"))
+    suffix = "Scripts/python.exe" if WINDOWS else "bin/python"
+    options = [p for p in (base / "installs").glob("*/environments/*/venv/" + suffix)
+               if p.is_file() and (not WINDOWS or desk_os.safe(p, 0o022))]
     return sorted(
         options,
         key=lambda p: (
@@ -145,69 +154,3 @@ def ordered_runtimes(base):
         ),
         reverse=True,
     )
-
-
-def launch(check=False):
-    os.umask(0o077)
-    base = Path.home() / ".hermes"
-    local = Path(__file__).resolve().parent
-    options = ordered_runtimes(base)
-    for py in options:
-        source = py.parents[2] / "workspace"
-        if not (source / "gateway/run.py").is_file():
-            continue
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if k
-            in (
-                "PATH",
-                "HOME",
-                "LANG",
-                "TERM",
-                "LC_ALL",
-                "TMPDIR",
-                "USER",
-                "SHELL",
-                "LOGNAME",
-            )
-        }
-        env.update(PYTHONPATH=str(source), VIRTUAL_ENV=str(py.parents[1]))
-        code = 'from importlib.util import find_spec as find;assert all(find(x) for x in ["gateway","aiohttp","httpx"])'
-        if subprocess.run(
-            [str(py), "-B", "-c", code], env=env, capture_output=True
-        ).returncode:
-            continue
-        if check:
-            script = linked_bridge(base, source)
-            print("PASS local runtime found. No account accessed.")
-            print(
-                "Linked typing bridge found."
-                if script
-                else "Linked bridge not confirmed. Check the configured bridge before using a linked number."
-            )
-            return
-        conf = prepare(base)
-        print(
-            "Profile:",
-            conf["profile"],
-            " Workspace:",
-            conf["account"],
-            " Auto allowed:",
-            conf.get("allow_auto") is True,
-            " Permitted chats:",
-            len(conf["allowed"]),
-        )
-        env.update(
-            HERMES_HOME=str(base / "profiles" / conf["profile"]),
-            HERMES_PROFILE=conf["profile"],
-        )
-        os.execve(py, [str(py), "-B", str(local / "start.py")], env)
-    raise ValueError("No compatible local Hermes runtime found.")
-
-
-if __name__ == "__main__":
-    try:
-        launch(sys.argv[1:] == ["--check"])
-    except (ValueError, OSError, KeyboardInterrupt, EOFError) as e:
-        sys.exit(str(e) or "Cancelled")

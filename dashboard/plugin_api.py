@@ -12,6 +12,12 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+# The dashboard imports this file by path, not as a package. Never resolve
+# helper code from the current working directory or amend the host's sys.path.
+_spec = importlib.util.spec_from_file_location("desk_os", Path(__file__).with_name("desk_os.py"))
+desk_os = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(desk_os)
+
 router = APIRouter()
 HERE = Path(__file__).resolve().parent
 WORKSPACE = json.loads((HERE / "workspace-rules.json").read_text(encoding="utf-8"))
@@ -30,6 +36,7 @@ def named(p):
     return (
         isinstance(p, str)
         and p != "default"
+        and desk_os.allowed_name(p)
         and re.fullmatch("[a-z0-9][a-z0-9_-]{0,45}", p)
     )
 
@@ -73,6 +80,7 @@ class Service:
         gate(
             isinstance(account, str)
             and re.fullmatch(WORKSPACE["pattern"], account)
+            and desk_os.allowed_name(account)
             and account not in WORKSPACE["reserved"]
         )
         folder = self.base / "plugin-data/whatsapp-desk-native/linked"
@@ -90,8 +98,7 @@ class Service:
             gate(
                 directory.resolve() == directory
                 and directory.is_dir()
-                and directory.stat().st_uid == os.getuid()
-                and not directory.stat().st_mode & 0o077,
+                and desk_os.safe(directory, 0o077),
                 message,
             )
         if not home.exists() and create:
@@ -110,8 +117,7 @@ class Service:
                 ready.rename(home)
         gate(
             home.is_dir()
-            and home.stat().st_uid == os.getuid()
-            and not home.stat().st_mode & 0o077,
+            and desk_os.safe(home, 0o077),
             message,
         )
         for file, value in [
@@ -124,8 +130,7 @@ class Service:
                 not p.is_symlink()
                 and p.is_file()
                 and p.stat().st_nlink == 1
-                and p.stat().st_uid == os.getuid()
-                and not p.stat().st_mode & 0o077,
+                and desk_os.safe(p, 0o077),
                 message,
             )
             if value is not None:
@@ -170,21 +175,16 @@ class Service:
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         gate(
             root == root.resolve()
-            and root.stat().st_uid == os.getuid()
-            and not root.stat().st_mode & 0o077
+            and desk_os.safe(root, 0o077)
         )
-        env = {
-            k: os.environ[k]
-            for k in ("HOME", "PATH", "LANG", "TMPDIR", "USER")
-            if k in os.environ
-        }
+        env = desk_os.env()
         env.update(
             PYTHONPATH=str(src) + os.pathsep + str(HERE),
             HERMES_PROFILE=home.name,
             HERMES_HOME=str(home),
             VIRTUAL_ENV=str(py.parents[1]),
         )
-        self.proc = await asyncio.create_subprocess_exec(
+        self.proc = await desk_os.spawn(
             str(py),
             "-B",
             str(HERE / "native.py"),
@@ -197,8 +197,6 @@ class Service:
             stdin=-1,
             stdout=-1,
             stderr=-3,
-            umask=0o077,
-            limit=23000000,
         )
 
     async def stop(self):
@@ -217,9 +215,8 @@ class Service:
         try:
             # Linked media has a 120s adapter deadline, plus verification and IPC.
             async with asyncio.timeout({"send": 150, "connect": 85}.get(op, 42)):
-                p.stdin.write((json.dumps(dict(op=op, data=d)) + "\n").encode())
-                await p.stdin.drain()
-                out = json.loads(await p.stdout.readline())
+                body = (json.dumps(dict(op=op, data=d)) + "\n").encode()
+                out = json.loads(await desk_os.transact(p, body))
         except BaseException:
             await self.stop()
             raise Notice(
@@ -242,16 +239,19 @@ class Service:
             not path.exists() and not path.is_symlink() and path.resolve() == path,
             "Choose another profile name.",
         )
-        cli = Path.home() / ".local/bin/hermes"
-        gate(self.base == Path.home() / ".hermes" and cli.is_file())
-        env = {
-            k: os.environ[k]
-            for k in ("HOME", "PATH", "LANG", "TMPDIR", "USER")
-            if k in os.environ
-        }
+        gate(self.base == Path.home() / ".hermes")
+        env = desk_os.env()
         env["HERMES_HOME"] = str(self.base)
-        proc = await asyncio.create_subprocess_exec(
-            str(cli),
+        if desk_os.WINDOWS:
+            py, src = self.runtime()
+            env.update(PYTHONPATH=str(src), VIRTUAL_ENV=str(py.parents[1]))
+            command = [str(py), "-B", "-P", "-m", "hermes_cli.main"]
+        else:
+            cli = Path.home() / ".local/bin/hermes"
+            gate(cli.is_file())
+            command = [str(cli)]
+        proc = await desk_os.spawn(
+            *command,
             "profile",
             "create",
             p,
@@ -262,7 +262,6 @@ class Service:
             stdin=-3,
             stdout=-3,
             stderr=-3,
-            umask=0o077,
         )
         try:
             code = await asyncio.wait_for(proc.wait(), 35)
@@ -309,6 +308,7 @@ class Service:
                 allowed = {
                     "Set up the Desk Google desktop OAuth client first.",
                     "Select the original Google account.",
+                    "Apple Calendar requires macOS.",
                     "Apple Calendar unavailable. Check Full Access in macOS settings.",
                     "Check the existing booking calendar first.",
                 }
@@ -346,6 +346,7 @@ class Service:
                 )
                 gate(
                     re.fullmatch(WORKSPACE["pattern"], d.get("account", ""))
+                    and desk_os.allowed_name(d["account"])
                     and d["account"] not in WORKSPACE["reserved"]
                     and re.fullmatch("[a-z0-9-]{32,64}", d.get("lease", ""))
                 )

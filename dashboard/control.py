@@ -13,6 +13,7 @@ import time
 import uuid
 import secrets
 from pathlib import Path
+import desk_os
 from types import SimpleNamespace
 from aiohttp import web, ClientSession, ClientTimeout
 
@@ -68,9 +69,12 @@ class Desk:
         self.series = {}
         self.cancelled = {}
         path = root / (account + ".sqlite")
-        check(not path.is_symlink())
+        check(desk_os.allowed_name(account) and not path.is_symlink())
+        if desk_os.WINDOWS:
+            check(desk_os.safe(root) and (not path.exists() or desk_os.safe(path)))
         self.db = sqlite3.connect(path)
-        path.chmod(0o600)
+        if not desk_os.WINDOWS:
+            path.chmod(0o600)
         self.fault = None
         self.replaying = False
         self.staging = None
@@ -730,7 +734,7 @@ async def workflow_evt(root, d, port=18746):
         ),
     )
     f = root / "ingress.key"
-    check(not f.is_symlink() and f.stat().st_mode & 0o077 == 0)
+    check(desk_os.safe(f))
     token = f.read_text("ascii").strip()
     check(len(token) >= 32)
     async with ClientSession(timeout=ClientTimeout(total=6)) as client:

@@ -6,7 +6,7 @@ Use Node 26 and a clean checkout. End users do not need this step. The SDK, Reac
 npm install --ignore-scripts --no-save --no-package-lock esbuild@0.28.2 lucide-react@0.577.0 fflate@0.8.3
 node build.cjs
 git diff --exit-code -- desktop/plugin.js
-node --test src/*.test.mjs
+node --test src/public.test.mjs
 hermes plugins validate .
 ```
 

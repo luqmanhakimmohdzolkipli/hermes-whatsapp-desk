@@ -4910,6 +4910,15 @@ function prepareFiles(attachments = [], allowTools) {
   }
   return files;
 }
+function stagedUnder(path, root, child) {
+  if (typeof path !== "string" || typeof root !== "string" || !root) return false;
+  if (/^[A-Za-z]:[\\/]/.test(root)) {
+    if (/[\x00-\x1f:]/.test(root.slice(2)) || /(?:^|[\\/])\.{1,2}(?:[\\/]|$)/.test(root)) return false;
+    const base2 = root.replaceAll("\\", "/").replace(/\/$/, "");
+    return path.replaceAll("\\", "/") === `${base2}/${child}`;
+  }
+  return path === `${root}/${child}`;
+}
 async function stagePDF(rpc, sid, info, file) {
   const tools = Object.values(info?.tools || {}).flat();
   if (info?.terminal_backend !== "local" || !tools.includes("read_file"))
@@ -4920,9 +4929,9 @@ async function stagePDF(rpc, sid, info, file) {
   );
   if (staged?.attached === true && staged.uploaded === true && staged.name === name) {
     const relative = `attachments/${name}`;
-    if (info.cwd && staged.path === `${info.cwd}/.hermes/${relative}`)
+    if (stagedUnder(staged.path, info.cwd, `.hermes/${relative}`))
       return { name: file.name, [file.ext ? "attachment" : "pdf"]: `.hermes/${relative}` };
-    if (info.profile_id && staged.path === `${info.profile_id}/${relative}` && tools.includes("terminal"))
+    if (stagedUnder(staged.path, info.profile_id, relative) && tools.includes("terminal"))
       return { name: file.name, [file.ext ? "attachment" : "pdf"]: `$HERMES_HOME/${relative}` };
   }
   throw Error("Could not verify a usable PDF location. No prompt was submitted.");
@@ -9301,6 +9310,7 @@ function Availability({ cfg, update }) {
     )
   ] });
 }
+var appleAvailable = () => /^Mac/i.test(globalThis.navigator?.platform || "");
 function CalendarSources({ cfg, rows, update, preview: preview2, editable, load: load2 }) {
   const people = String(cfg.staff).split(",").map((s) => s.trim()).filter(Boolean), writable = rows.filter((r) => r.write && cfg.sources.includes(r.id)), missing2 = cfg.sources.filter((id2) => !rows.some((r) => r.id === id2)), bad = cfg.destination !== "local" && !writable.some((r) => r.id === cfg.destination), providerName = (p) => p === "google" ? "Google" : "Apple";
   return /* @__PURE__ */ jsxs2(Fragment3, { children: [
@@ -9309,7 +9319,8 @@ function CalendarSources({ cfg, rows, update, preview: preview2, editable, load:
       /* @__PURE__ */ jsx2("p", { children: cfg.sources.length ? "Busy times on selected calendars block bookings." : "Desk checks its own appointments and holds. Add calendars below if you also book elsewhere." })
     ] }),
     !editable && /* @__PURE__ */ jsx2("small", { children: preview2 ? "This sample cannot connect to your calendars." : "Connect WhatsApp in Accounts to link calendars." }),
-    ["google", "apple"].map((provider) => {
+    !appleAvailable() && /* @__PURE__ */ jsx2("small", { children: "Apple Calendar requires macOS. Use Desk or Google Calendar here." }),
+    (appleAvailable() ? ["google", "apple"] : ["google"]).map((provider) => {
       const items = rows.filter((row) => row.provider === provider), title = providerName(provider);
       return /* @__PURE__ */ jsxs2("div", { className: "wcsource", children: [
         /* @__PURE__ */ jsxs2("div", { className: "wrow wrap", children: [
@@ -9579,7 +9590,7 @@ function SetupGuide({ rt, preview: preview2, manual, close, mark, apply, pending
       /* @__PURE__ */ jsxs2("div", { className: "wrow wrap", children: [
         /* @__PURE__ */ jsxs2("div", { className: "grow", children: [
           /* @__PURE__ */ jsx2("b", { children: draft.sources.length ? "Check Desk and " + draft.sources.length + " calendars" : "Desk only" }),
-          /* @__PURE__ */ jsx2("p", { children: draft.sources.length ? "Save confirmed bookings to: " + destination : "Add Google or Apple if you book elsewhere." })
+          /* @__PURE__ */ jsx2("p", { children: draft.sources.length ? "Save confirmed bookings to: " + destination : `Add ${appleAvailable() ? "Google or Apple" : "Google"} if you book elsewhere.` })
         ] }),
         /* @__PURE__ */ jsx2(B, { "aria-expanded": selecting, onClick: () => toggle(!selecting), children: selecting ? "Hide calendars" : "Choose calendars" })
       ] }),
@@ -9923,7 +9934,7 @@ function CalendarPanel({ rt, c, run, mainDirty, pendingArea }) {
           /* @__PURE__ */ jsx2("div", { role: "group", className: "wcnav", "aria-label": "Calendar settings sections", children: ["Hours", "Calendars", "Rules"].map((v) => /* @__PURE__ */ jsx2(B, { "aria-pressed": part === v, onClick: () => section(v), children: v }, v)) }),
           part === "Hours" && /* @__PURE__ */ jsxs2(Fragment3, { children: [
             /* @__PURE__ */ jsx2(Availability, { cfg, update }),
-            cfg.enabled && /* @__PURE__ */ jsx2("small", { children: cfg.sources.length ? `Desk will also check ${cfg.sources.length} selected calendar${cfg.sources.length === 1 ? "" : "s"}.` : "Only Desk bookings and holds are checked. Add Google or Apple under Calendars if you book elsewhere." })
+            cfg.enabled && /* @__PURE__ */ jsx2("small", { children: cfg.sources.length ? `Desk will also check ${cfg.sources.length} selected calendar${cfg.sources.length === 1 ? "" : "s"}.` : `Only Desk bookings and holds are checked. Add ${appleAvailable() ? "Google or Apple" : "Google"} under Calendars if you book elsewhere.` })
           ] }),
           part === "Calendars" && /* @__PURE__ */ jsx2("div", { className: "wcstack", children: /* @__PURE__ */ jsx2(CalendarSources, { ...{ cfg, rows, update, preview: preview2, editable, load: load2 } }) }),
           part === "Rules" && /* @__PURE__ */ jsxs2("div", { className: "wcstack", children: [

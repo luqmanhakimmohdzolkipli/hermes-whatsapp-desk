@@ -211,3 +211,20 @@ test("only a matching opted-in policy can resume previously enabled Auto", async
   await open().start();
   assert.deepEqual(calls, []);
 });
+
+// The test exercises the same staging path used by a local file-enabled agent.
+test('Windows upload receipt: spaces, Unicode, drive roots and unrelated paths', async () => {
+  const {stagePDF} = await import('./gateway.mjs');
+  const base = 'C:\\Users\\Sample User\\café';
+  const file = {name:'draft.pdf', data:'data:application/pdf;base64,JVBERi0='};
+  const info = {terminal_backend:'local', tools:{files:['read_file','terminal']}};
+  const stage = (cwd, path, profile_id) => stagePDF(async (_, {name}) => ({attached:true, uploaded:true, name, path:path+name}), 'test', {...info,cwd,profile_id},file);
+  for (const [cwd,path] of [[base,base+'\\.hermes\\attachments\\'],['C:\\','C:\\.hermes\\attachments\\'],[base,base.replaceAll('\\','/')+'/.hermes/attachments/'],['/opt/demo','/opt/demo/.hermes/attachments/']]) {
+    const result = await stage(cwd,path);
+    assert.match(result.pdf,/^\.hermes\/attachments\/workflow-[a-f0-9-]+\.pdf$/);
+    assert.equal(JSON.stringify(result).includes('Sample User'),false);
+  }
+  const profile = await stage(undefined,base+'\\attachments\\',base);
+  assert.match(profile.pdf,/^\$HERMES_HOME\/attachments\//);
+  for (const bad of ['D:\\wrong\\',base+'\\..\\.hermes\\attachments\\',base+'\\.hermes\\attachments\\oops',base+'\\.hermes\\attachments\\..\\attachments\\','\\\\other\\folder\\']) await assert.rejects(stage(base,bad), /verify/);
+});

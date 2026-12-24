@@ -1,7 +1,7 @@
 # WhatsApp Desk for Hermes Desktop
 
-**Independent community beta · 5.2.1 · MIT**
-WhatsApp inbox, sales, catalogues and guided booking for Hermes Desktop. Local macOS beta.
+**Independent community beta · 5.3.0 · MIT**
+WhatsApp inbox, sales, catalogues and guided booking for Hermes Desktop. Local Windows and macOS beta.
 
 [Install in Hermes](https://luqmanhakimmohdzolkipli.github.io/hermes-whatsapp-desk/) · [Releases](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/releases) · [Report an issue](https://github.com/luqmanhakimmohdzolkipli/hermes-whatsapp-desk/issues) · [Build from source](BUILD.md)
 
@@ -20,9 +20,15 @@ Review the source and the Hermes prompts before enabling the plugin. Open **Capa
 
 ![Review of a fictional weekly schedule](docs/week.png)
 
+## Windows setup
+
+Run the install command above in PowerShell. Use a native local Hermes installation with a managed Python 3.14 environment (`venv\Scripts\python.exe`), the matching workspace and Node.js. Use a private local NTFS user profile. The companion needs `pywin32` and `tzdata` in the Hermes runtime. Do not grant other users access to Desk files. If the runtime or permissions cannot be verified, keep the account disconnected. Never put keys in chat.
+
+Choose Desk-only scheduling or connect Google Calendar. Apple Calendar requires macOS. If you move a schedule from a Mac, review all busy calendars and the write destination before enabling bookings. No automatic calendar substitution.
+
 ## Compatibility and limitations
 
-This GitHub beta targets a local, managed macOS Hermes installation with the default home, Apple Silicon and Hermes CLI, Desktop and Dashboard running compatible versions. Not verified on Linux or Windows. Not a hosted service, a shared tenant system or an official Meta product. Do not install over an existing standalone `whatsapp-desk` installation. Onboarding requires the agent plugin and its desktop panel enabled. Reopen Hermes if the backend has not loaded.
+Use a managed local installation of Hermes Desktop, Dashboard and CLI under one user and the default Hermes home. Target platforms: native Windows x64 and macOS. Linux, WSL and Microsoft Store sealed runtimes are unverified. Not a hosted service, a shared tenant system or an official Meta product. Do not install over an existing standalone `whatsapp-desk` installation. Onboarding requires the agent plugin and its desktop panel enabled. Reopen Hermes if the backend has not loaded.
 
 - The local worker uses Hermes WhatsApp adapters and their dependencies, a compatible Node runtime and the managed Python environment (including FastAPI, aiohttp and qrcode). Linked-device and Cloud routes depend on the transport installed on your machine. No automatic download of a replacement runtime. Use a dedicated supported account. Real sends, pairing, and third-party calendars have not been verified by this release's isolated tests.
 - Desk-only scheduling needs no external calendar. Optional Google Calendar needs a private desktop OAuth client (`google_client_secret.json` in the local default Hermes home) with the Calendar API, google-auth-oauthlib, google-auth and requests. Access requires owner consent. The Apple Calendar helper is distributed as Swift source only. See [build notes](BUILD.md). Do not assume external conflicts are checked before connecting and selecting the relevant calendars.
