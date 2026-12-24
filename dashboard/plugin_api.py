@@ -203,12 +203,22 @@ class Service:
         proc = self.proc
         self.proc = self.lease = self.account = None
         self.mode = "idle"
-        if proc and proc.returncode is None:
-            proc.stdin.close()
-            try:
-                await asyncio.wait_for(proc.wait(), 12)
-            except asyncio.TimeoutError:
-                await reap(proc)
+        if proc is None:
+            return
+        try:
+            if proc.returncode is None:
+                try:
+                    with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+                        proc.stdin.close()
+                    await asyncio.wait_for(proc.wait(), 12)
+                except asyncio.TimeoutError:
+                    await reap(proc)
+                except BaseException:
+                    await reap(proc)
+                    raise
+        finally:
+            if isinstance(proc, desk_os.WinProcess):
+                proc.release()
 
     async def exchange(self, op, d):
         p = self.proc
@@ -218,6 +228,10 @@ class Service:
                 body = (json.dumps(dict(op=op, data=d)) + "\n").encode()
                 out = json.loads(await desk_os.transact(p, body))
         except BaseException:
+            # On timeout the writer may still be holding a pipe lock. Reap the
+            # Windows worker first so closing the stream cannot block the UI.
+            if isinstance(p, desk_os.WinProcess):
+                await reap(p)
             await self.stop()
             raise Notice(
                 "Desk session ended. Check the last action before reconnecting."

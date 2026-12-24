@@ -80,6 +80,14 @@ class WinProcess:
     def returncode(self):
         return self.child.poll()
 
+    def release(self):
+        for stream in (self.child.stdin, self.child.stdout):
+            if stream and not stream.closed:
+                try:
+                    stream.close()
+                except BrokenPipeError:
+                    pass
+
     def terminate(self):
         self.child.terminate()
 

@@ -115,6 +115,16 @@ class Platform(unittest.TestCase):
         finally:
             desk.db.close()
 
+    def test_stop_exited_worker(self):
+        import io
+        import types
+        worker = api.desk_os.WinProcess.__new__(api.desk_os.WinProcess)
+        worker.child = types.SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(), poll=lambda: 0)
+        worker.stdin = worker.child.stdin
+        self.s.proc = worker
+        asyncio.run(self.s.stop())
+        self.assertTrue(worker.child.stdin.closed and worker.child.stdout.closed)
+
     def test_worker(self):
         home = self.s.link_home("alpha", True)
         src = self.base / "workspace"
@@ -134,6 +144,8 @@ class Platform(unittest.TestCase):
             finally:
                 await self.s.stop()
             self.assertEqual(proc.returncode, 0)
+            if os.name == "nt":
+                self.assertTrue(proc.child.stdin.closed and proc.child.stdout.closed)
             self.assertFalse((home / "whatsapp").exists())
         asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
 
