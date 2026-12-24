@@ -1,0 +1,10 @@
+{
+  "name": "whatsapp-desk",
+  "label": "WhatsApp Desk",
+  "version": "5.2.1",
+  "description": "Local WhatsApp Desk connection controls",
+  "tab": {
+    "hidden": true
+  },
+  "api": "plugin_api.py"
+}

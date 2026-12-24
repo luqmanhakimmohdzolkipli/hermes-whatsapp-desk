@@ -1,0 +1,2814 @@
+.wdesk {
+  --bg: #f7f9f8;
+  --card: #fff;
+  --fg: #1a302c;
+  --dim: #62736e;
+  --soft: #edf3f0;
+  --line: #dce5e1;
+  --wash: #e4f5ed;
+  --accent: #097653;
+  --button: #087451;
+  --shadow: 0 14px 50px #102f2121, 0 1px 5px #18322510;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--fg);
+  height: 100%;
+  min-height: 300px;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font:
+    14px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  container-type: inline-size;
+  letter-spacing: -0.1px;
+  isolation: isolate;
+}
+@media (prefers-color-scheme: dark) {
+  .wdesk {
+    --bg: #121917;
+    --card: #1b2422;
+    --fg: #f0f6f2;
+    --dim: #a1b3ac;
+    --soft: #26322e;
+    --line: #31403b;
+    --wash: #173d32;
+    --accent: #77dbb4;
+    --button: #067554;
+    color-scheme: dark;
+  }
+}
+.wdesk * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wdesk :is(h1, h2, h3, p, nav, aside, main, article) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+.wdesk h1 {
+  font-size: 27px;
+  font-weight: 660;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.wdesk h2 {
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: -0.5px;
+}
+.wdesk h3 {
+  font-size: 16px;
+  font-weight: 610;
+  letter-spacing: -0.3px;
+}
+.wdesk strong,
+.wdesk b {
+  font-weight: 610;
+}
+.wdesk p {
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wdesk small {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.wdesk .wrow,
+.wdesk .wtabs,
+.wdesk nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wdesk .wrap {
+  flex-wrap: wrap;
+}
+.wdesk .grow {
+  flex: 1;
+}
+.wdesk .ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wdesk svg {
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+.wdesk :is(input, textarea, button, select) {
+  font: inherit;
+  color: inherit;
+  box-shadow: none;
+  letter-spacing: inherit;
+  margin: 0;
+}
+.wdesk :is(input:not([type="checkbox"]), textarea, select) {
+  background: var(--card);
+  border: 1px solid var(--line);
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  min-height: 37px;
+  font-size: 14px;
+  outline: none;
+  appearance: auto;
+}
+.wdesk :is(input, textarea)::placeholder {
+  color: var(--dim);
+  opacity: 0.9;
+}
+.wdesk textarea {
+  resize: vertical;
+}
+.wdesk input[type="checkbox"] {
+  accent-color: var(--button);
+  width: 16px;
+  height: 16px;
+}
+.wdesk .wb {
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  min-height: 34px;
+  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 540;
+  cursor: pointer;
+  border-radius: 10px;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+  overflow-wrap: anywhere;
+}
+.wdesk .wb:is(.icon, .link, .quiet, .status),
+.wdesk nav .wb,
+.wdesk .wtabs .wb,
+.wdesk .wmenu .wb {
+  color: var(--dim);
+  background: transparent;
+  border-color: transparent;
+}
+.wdesk .wb.icon {
+  padding: 8px;
+}
+.wdesk .wb.link {
+  color: var(--accent);
+}
+.wdesk .wb:not(:disabled):hover {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--fg);
+}
+.wdesk .wb.on,
+.wdesk .wperson.selected {
+  background: var(--wash);
+  color: var(--accent);
+}
+.wdesk .wb.solid {
+  background: var(--button);
+  border-color: var(--button);
+  color: #fff;
+}
+.wdesk .wb.solid:not(:disabled):hover {
+  background: #035e42;
+  color: #fff;
+}
+.wdesk .wb:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.wdesk :is(button, textarea, input, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wdesk .wtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  z-index: 2;
+}
+.wdesk .wlogo,
+.wdesk .wmark {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #10ae78, #007758);
+  color: white;
+  flex-shrink: 0;
+}
+.wdesk .wmark {
+  background: var(--wash);
+  color: var(--accent);
+  width: 42px;
+  height: 42px;
+}
+.wdesk .brand strong {
+  font-size: 16px;
+  letter-spacing: -0.45px;
+}
+.wdesk nav {
+  gap: 4px;
+}
+.wdesk .wactions {
+  gap: 5px;
+}
+.wdesk .wb.status {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.wdesk .wdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #98aaa4;
+}
+.wdesk .wdot.ready {
+  background: #12ae78;
+}
+.wdesk main {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: auto;
+}
+.wdesk .wblank {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px;
+  margin: auto;
+  min-height: min-content;
+}
+.wdesk .wart {
+  width: 255px;
+  max-width: 80%;
+  margin-bottom: 4px;
+}
+.wdesk .wblank p {
+  max-width: 380px;
+}
+.wdesk .wblank .wb {
+  padding: 10px 16px;
+}
+.wdesk .wblank .wrow {
+  margin-top: 8px;
+}
+.wdesk .winbox {
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(300px, 30%, 368px) 1fr;
+  min-height: 0;
+}
+.wdesk .wlist {
+  display: flex;
+  flex-direction: column;
+  padding: 21px 12px 10px;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+  gap: 14px;
+  min-height: 0;
+}
+.wdesk .wlist > .wrow {
+  margin-inline: 8px;
+}
+.wdesk .wsearch {
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0 10px;
+  gap: 6px;
+  color: var(--dim);
+}
+.wdesk .wsearch input:not([type="checkbox"]) {
+  border: none;
+  min-height: 36px;
+  background: none;
+  padding: 6px;
+  outline: none;
+}
+.wdesk .wsearch:focus-within {
+  border-color: var(--accent);
+}
+.wdesk .wtabs {
+  gap: 2px;
+  justify-content: space-between;
+}
+.wdesk .wtabs .wb {
+  font-size: 12px;
+  padding: 6px;
+  min-height: 28px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.wdesk .wscroll {
+  overflow: auto;
+}
+.wdesk .wperson {
+  padding: 15px 12px;
+  border-radius: 13px;
+  border: none;
+  display: flex;
+  text-align: left;
+  gap: 12px;
+  margin-bottom: 5px;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+}
+.wdesk .wperson:hover {
+  background: var(--soft);
+}
+.wdesk .wperson .ellipsis:not(strong) {
+  color: var(--dim);
+  font-size: 13px;
+  margin: 3px 0 8px;
+}
+.wdesk .wperson strong {
+  color: var(--fg);
+}
+.wdesk .wperson small {
+  font-size: 11px;
+}
+.wdesk .wavatar {
+  flex: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 620;
+}
+.wdesk .col0 {
+  color: #6d4491;
+  background: #eadcf7;
+}
+.wdesk .col1 {
+  color: #78451d;
+  background: #ffe1bd;
+}
+.wdesk .col2 {
+  color: #365c93;
+  background: #dbe9fc;
+}
+.wdesk .col3 {
+  color: #933a42;
+  background: #fcdddf;
+}
+.wdesk .col4 {
+  color: #1e6959;
+  background: #cef1df;
+}
+.wdesk .tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  background: var(--soft);
+  color: var(--dim);
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-weight: 550;
+  font-size: 11px;
+}
+.wdesk .gold {
+  background: #fff1d2;
+  color: #876015;
+}
+.wdesk .wchat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.wdesk .whead {
+  padding: 15px 21px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.wdesk .wthread {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--dim) 10%, transparent) 0.8px,
+    transparent 0.95px
+  );
+  background-size: 18px 18px;
+}
+.wdesk .day {
+  font-size: 11px;
+  font-weight: 550;
+  padding: 4px 10px;
+  background: var(--soft);
+  color: var(--dim);
+  border-radius: 12px;
+  align-self: center;
+}
+.wdesk .bubble {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-width: min(78%, 520px);
+  width: fit-content;
+  padding: 12px 15px 8px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px #2149390b;
+  line-height: 1.5;
+}
+.wdesk .incoming {
+  align-self: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+.wdesk .outgoing {
+  align-self: end;
+  background: var(--wash);
+  border-bottom-right-radius: 4px;
+}
+.wdesk .whour {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+  font-size: 10px;
+  margin-top: 5px;
+  color: var(--dim);
+}
+.wdesk .wcompose {
+  padding: 10px 4% 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wdesk .wcompose .wrow {
+  gap: 3px;
+}
+.wdesk .wcompose select {
+  font-size: 12px;
+  width: auto;
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.wdesk .wbox {
+  border-radius: 15px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 12px #13272407;
+}
+.wdesk .wbox:focus-within {
+  border-color: var(--accent);
+}
+.wdesk .wbox textarea {
+  border: 0;
+  outline: none;
+  resize: none;
+  min-height: 44px;
+  padding: 6px;
+}
+.wdesk .wbox .solid {
+  height: 37px;
+  padding: 10px;
+}
+.wdesk .wcompose small {
+  font-size: 11px;
+}
+.wdesk .wactivity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.wdesk .wactivity i {
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  animation: deskspin 0.85s linear infinite;
+}
+@keyframes deskspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdesk .wactivity i {
+    animation: none;
+  }
+}
+.wdesk .wpage {
+  margin: 0 auto;
+  width: min(870px, 100%);
+  padding: 32px 36px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: fit-content;
+}
+.wdesk .wpage h1 + p {
+  margin-top: 5px;
+}
+.wdesk .wcard,
+.wdesk .wdraft {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 21px;
+  gap: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 2px 4px #17372503;
+  overflow-wrap: anywhere;
+}
+.wdesk .wdraft {
+  display: block;
+  border-left: 3px solid var(--accent);
+}
+.wdesk .wdraft p {
+  margin: 8px 0;
+}
+.wdesk .wgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wdesk .wgrid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wdesk .wfld {
+  font-size: 12px;
+  font-weight: 550;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.wdesk .wfld :is(textarea, select, input) {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.wdesk .wcheck {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 6px;
+  font-size: 13px;
+}
+.wdesk summary {
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.wdesk details[open] > :not(summary) {
+  margin-top: 14px;
+}
+.wdesk details.wcard {
+  display: block;
+}
+.wdesk .wcover,
+.wdesk .wshade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.wdesk .wmenu {
+  position: absolute;
+  top: 58px;
+  right: 16px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  min-width: 198px;
+  z-index: 5;
+  max-height: calc(100% - 72px);
+  overflow: auto;
+}
+.wdesk .wmenu .wb {
+  justify-content: flex-start;
+  gap: 13px;
+  color: var(--fg);
+}
+.wdesk .wshade {
+  display: grid;
+  place-items: center;
+  background: #0c221f4f;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.wdesk .wmodal {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  width: min(510px, 100%);
+  max-height: 100%;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+}
+.wdesk .wstack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  min-height: 0;
+}
+.wdesk .wmodal .whead {
+  border-radius: 20px 20px 0 0;
+  padding: 14px 20px;
+}
+.wdesk .wbody {
+  padding: 20px 23px 26px;
+  overflow-wrap: anywhere;
+}
+.wdesk .files {
+  max-height: 170px;
+}
+.wdesk .wtoast {
+  pointer-events: none;
+  position: absolute;
+  z-index: 12;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: #152f29;
+  color: white;
+  padding: 11px 17px;
+  box-shadow: var(--shadow);
+  max-width: 90%;
+  font-size: 13px;
+}
+.wdesk .wactive {
+  padding: 6px;
+  text-align: center;
+  color: var(--accent);
+  background: var(--wash);
+}
+.wdesk .back {
+  display: none;
+}
+@container (max-width:900px) {
+  .wdesk .brand strong {
+    display: none;
+  }
+  .wdesk .wtop {
+    padding: 12px;
+    gap: 6px;
+  }
+  .wdesk .whead {
+    padding: 12px;
+  }
+  .wdesk .wcompose .wb {
+    padding: 7px;
+  }
+  .wdesk .wpage {
+    padding: 24px 18px 80px;
+  }
+}
+@container (max-width:760px) {
+  .wdesk .winbox {
+    grid-template-columns: 1fr;
+  }
+  .wdesk .winbox:not(.chatting) .wchat,
+  .wdesk .winbox.chatting .wlist {
+    display: none;
+  }
+  .wdesk .back {
+    display: inline-flex;
+  }
+  .wdesk .wtabs {
+    justify-content: flex-start;
+    gap: 9px;
+  }
+  .wdesk .wgrid.three {
+    grid-template-columns: 1fr;
+  }
+  .wdesk .wpage > .wrow {
+    flex-wrap: wrap;
+  }
+  .wdesk .wpage > .wrow > .grow {
+    flex-basis: 100%;
+  }
+  .wdesk .wgrid:has(.wcard) {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width:590px) {
+  .wdesk .wtop {
+    flex-wrap: wrap;
+  }
+  .wdesk .brand strong {
+    display: block;
+  }
+  .wdesk nav {
+    order: 4;
+    width: 100%;
+    justify-content: space-around;
+  }
+  .wdesk nav .wb {
+    flex: 1;
+    padding: 8px 3px;
+  }
+  .wdesk .wblank .wrow {
+    flex-direction: column;
+  }
+  .wdesk .wgrid {
+    grid-template-columns: 1fr;
+  }
+  .wdesk .wblank {
+    padding: 14px;
+  }
+  .wdesk .wblank h1 {
+    font-size: 22px;
+  }
+  .wdesk .wart {
+    width: 166px;
+  }
+  .wdesk .wcompose > .wrow:first-child {
+    flex-wrap: wrap;
+  }
+  .wdesk .wshade {
+    padding: 8px;
+  }
+  .wdesk .whead {
+    gap: 6px;
+  }
+  .wdesk .wcard {
+    padding: 14px;
+  }
+  .wdesk .whead .wavatar {
+    display: none;
+  }
+}
+@container (max-width:410px) {
+  .wdesk .brand strong {
+    display: none;
+  }
+  .wdesk .whead .wb.quiet {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .wdesk .wtabs {
+    gap: 2px;
+  }
+  .wdesk .wbody {
+    padding: 14px;
+  }
+  .wdesk .wb {
+    padding: 7px 9px;
+  }
+}
+.wdesk {
+  --bg: var(--background, light-dark(#f7f9f8, #121917));
+  --card: var(--ui-background-primary, var(--background, light-dark(#fff, #1b2422)));
+  --fg: var(--foreground, light-dark(#1a302c, #f0f6f2));
+  --dim: var(--muted-foreground, light-dark(#62736e, #a1b3ac));
+  --line: color-mix(in srgb, var(--fg) 13%, var(--bg));
+  --soft: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  --wash: color-mix(in srgb, #23bb85 14%, var(--bg));
+  --accent: color-mix(in srgb, #139669 65%, var(--fg));
+}
+.wdesk .thumb {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: 156px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--soft);
+}
+.wdesk .wthread .wb {
+  max-width: 100%;
+}
+.wdesk .wlist .wscroll {
+  flex: 1;
+  min-height: 0;
+}
+.wdesk .wperson {
+  font-size: 14px;
+}
+.wdesk .wmodal .wstack {
+  overscroll-behavior: contain;
+}
+.wdesk .wmodal .wstack > * {
+  flex-shrink: 0;
+}
+.wdesk .wblank h2 {
+  font-size: 21px;
+}
+
+.wdesk .wtempo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  background: var(--soft);
+  border-radius: 12px;
+  gap: 3px;
+}
+.wdesk .wtempo .wb {
+  border: 1px solid transparent;
+  justify-content: center;
+  box-shadow: none;
+  padding: 7px 3px;
+  color: var(--dim);
+  background: transparent;
+}
+.wdesk .wtempo .wb:hover {
+  color: var(--accent);
+  background: var(--wash);
+}
+.wdesk .wtempo .wb[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--line);
+  font-weight: 650;
+  background: var(--card);
+  box-shadow: 0 1px 3px var(--line);
+}
+.wdesk .wtimeinfo,
+.wdesk .wrange > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wdesk .wtimeinfo {
+  font-size: 13px;
+  color: var(--dim);
+}
+.wdesk .wtimeinfo svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.wdesk .wrange > span {
+  font-size: 12px;
+  font-weight: 550;
+  display: block;
+  margin-bottom: 6px;
+}
+.wdesk .wrange input {
+  width: 68px;
+  min-width: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.wdesk .wpacing .wcheck {
+  margin: 0;
+  min-height: 26px;
+}
+.wdesk .wpacing .wgrid {
+  align-items: center;
+}
+@container (max-width:480px) {
+  .wdesk .wtempo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wdesk .wpacing .wgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wdesk .wtempo.two {
+  grid-template-columns: 1fr 1fr;
+}
+.wdesk .wnative {
+  padding: 16px;
+  gap: 12px;
+}
+.wdesk .widentity img,
+.wdesk .widentity input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.wdesk .widentity input {
+  opacity: 0;
+}
+.wdesk .widentity:focus-within {
+  outline: 2px solid var(--accent);
+}
+.wdesk .widentity {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 650;
+}
+.wdesk .wnative .wfld,
+.wdesk .wnative select {
+  min-width: 0;
+  width: 100%;
+}
+.wdesk .wqr {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.wdesk .wqr svg {
+  display: block;
+  width: min(270px, 100%);
+  aspect-ratio: 1;
+}
+.wdesk .wnative .wstack {
+  margin-top: 10px;
+}
+.wdesk .wnative .wtag {
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--soft);
+}
+
+.wdesk .waccess {
+  padding: 14px;
+  gap: 10px;
+}
+.wdesk .waccess .wfld,
+.wdesk .waccess .wfld input,
+.wdesk .waccess select,
+.wdesk .waccess .wrow {
+  max-width: 100%;
+  min-width: 0;
+}
+.wdesk .waccess .wrow {
+  align-items: flex-end;
+}
+.wdesk .waccess .wcheck {
+  min-height: 25px;
+}
+.wdesk .wdraft.wstack {
+  display: flex;
+  overflow: visible;
+}
+
+.wdesk .wlinkstep {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--wash);
+  text-align: left;
+}
+.wdesk .wlinkstep small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.wdesk .wlinkstep .wb,
+.wdesk .wnative > .wb.solid {
+  min-height: 44px;
+  width: 100%;
+  justify-content: center;
+}
+
+.wdesk .wauto {
+  display: grid;
+  gap: 10px;
+}
+.wdesk .wauto.enabled {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.wdesk .wauto strong {
+  display: block;
+  font-size: 16px;
+}
+.wdesk .wauto small {
+  display: block;
+  margin-top: 2px;
+}
+.wdesk .wauto > .wb {
+  justify-self: start;
+}
+.wdesk .wa-switch {
+  width: 48px;
+  height: 28px;
+  border: 0;
+  border-radius: 20px;
+  flex: none;
+  cursor: pointer;
+  padding: 4px;
+  background: var(--dim);
+}
+.wdesk .wa-switch::before {
+  display: block;
+  content: "";
+  background: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0003;
+}
+.wdesk .wa-switch[aria-checked="true"] {
+  background: var(--button);
+}
+.wdesk .wa-switch[aria-checked="true"]::before {
+  transform: translateX(20px);
+}
+.wdesk .wa-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.wdesk .wa-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.wdesk .wcatalogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.wdesk .wcatalogue .wlisting {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.wdesk .wcatalogue small {
+  display: block;
+}
+.wdesk .wcatalogue .grow {
+  min-width: 115px;
+}
+.wdesk .wcatalogue code {
+  padding: 8px;
+  background: var(--soft);
+  border-radius: 8px;
+  white-space: normal;
+}
+@container (max-width:520px) {
+  .wdesk .wcatalogue .wgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wdesk .wcatalogue .wb {
+    min-height: 44px;
+  }
+}
+
+/* Workspace, module directory and task panels */
+.wdesk {
+  --surface: var(--ui-background-primary, var(--background, light-dark(#fff, #18231f)));
+  --fg: var(--foreground, light-dark(#162d29, #f0f7f5));
+  --card: var(--surface);
+  --bg: color-mix(in srgb, var(--fg) 3.7%, var(--surface));
+  --dim: color-mix(in srgb, var(--fg) 73%, var(--card));
+  --line: color-mix(in srgb, var(--fg) 16%, var(--card));
+  --stroke: color-mix(in srgb, var(--fg) 57%, var(--card));
+  --soft: color-mix(in srgb, var(--fg) 6%, var(--card));
+  --accent: light-dark(#056144, #86e3bf);
+  --button: light-dark(#076849, #08674b);
+  --wash: color-mix(in srgb, var(--accent) 10%, var(--card));
+  --info: light-dark(#254f91, #a5caff);
+  --warn: light-dark(#80400b, #ffd599);
+  --danger: light-dark(#a02e32, #ffaaa9);
+  --ink: light-dark(#102f29, #0e1917);
+  --pale: light-dark(#e6f6ef, #d1eee5);
+  --rail-text: light-dark(#cee1db, #cbdfd7);
+  --light: light-dark(#fff, #fff);
+  --r: 10px;
+  --edge: clamp(14px, 3cqw, 38px);
+  font-variant-numeric: tabular-nums;
+}
+.wdesk .wtop {
+  padding: 10px 17px;
+  gap: 12px;
+  min-height: 58px;
+  flex: none;
+}
+.wdesk .brand {
+  flex: none;
+}
+.wdesk .wlogo {
+  background: var(--button);
+  border-radius: 9px;
+}
+.wdesk .brand strong {
+  display: block;
+}
+.wdesk .wlocation {
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 550;
+}
+.wdesk .wactions {
+  margin-left: auto;
+  gap: 10px;
+}
+.wdesk .wb.tools {
+  color: var(--fg);
+  font-weight: 600;
+  border-color: var(--line);
+  background: var(--bg);
+}
+.wdesk .wb.status {
+  background: var(--soft);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  max-width: 28cqw;
+}
+.wdesk .wdot {
+  flex: none;
+  background: var(--dim);
+}
+.wdesk .wdot.ready {
+  background: var(--accent);
+}
+.wdesk .wshell {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.wdesk .wrail {
+  width: clamp(174px, 16cqw, 202px);
+  flex: none;
+  overflow: auto;
+  background: var(--ink);
+  padding: 19px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dim) transparent;
+}
+.wdesk .wgroup {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 0 10px 7px;
+}
+.wdesk .wrail .wgroup {
+  color: var(--rail-text);
+}
+.wdesk .wrail section + section {
+  border-top: 1px solid color-mix(in srgb, var(--pale) 15%, transparent);
+  padding-top: 17px;
+  margin-top: 16px;
+}
+.wdesk .wmodule {
+  background: none;
+  width: 100%;
+  gap: 11px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--rail-text);
+  margin: 1px 0;
+}
+.wdesk .wrail .wb:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--light) 12%, var(--ink));
+  color: var(--light);
+  outline-color: var(--pale);
+}
+.wdesk .wrail .wb[aria-current] {
+  background: var(--pale);
+  color: var(--ink);
+  font-weight: 680;
+}
+.wdesk .wmodule svg {
+  stroke-width: 1.9;
+}
+.wdesk .wmenu {
+  display: block;
+  right: 10px;
+  top: 8px;
+  max-height: calc(100% - 16px);
+  width: min(410px, 100% - 20px);
+  padding: 0 12px 12px;
+  border-radius: 14px;
+  overscroll-behavior: contain;
+}
+.wdesk .finder {
+  position: sticky;
+  top: 0;
+  padding: 14px 2px;
+  background: var(--card);
+  z-index: 1;
+}
+.wdesk .wmenu .wmodule {
+  color: var(--fg);
+  font-weight: 620;
+  align-items: flex-start;
+  padding: 8px 11px;
+}
+.wdesk .wmenu .wmodule svg {
+  margin-top: 3px;
+  color: var(--accent);
+}
+.wdesk .wmenu .wmodule small {
+  font-weight: 430;
+  margin-top: 3px;
+}
+.wdesk .wmenu section {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.wdesk .wcover,
+.wdesk .wshade {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  backdrop-filter: none;
+}
+.wdesk .wshade {
+  justify-items: end;
+  align-items: stretch;
+  padding: 0;
+}
+.wdesk .wmodal {
+  border: 0;
+  border-radius: 0;
+  width: min(550px, 100%);
+  background: var(--bg);
+  overflow: hidden;
+}
+.wdesk .wmodal[data-pane="Reports"],
+.wdesk .wmodal[data-pane="Bookings"],
+.wdesk .wmodal[data-pane="Pipeline"] {
+  width: min(690px, 100%);
+}
+.wdesk .wmodal .whead {
+  border-radius: 0;
+  background: var(--card);
+  padding: 19px 22px;
+  flex: none;
+  gap: 13px;
+}
+.wdesk .wmodal h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.wdesk .purpose {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.wdesk .whead .wmark {
+  border-radius: 10px;
+}
+.wdesk .wbody {
+  padding: 22px;
+  gap: 13px;
+}
+.wdesk .wbody > h3 {
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  margin-top: 9px;
+  font-size: 18px;
+}
+.wdesk .wbody > .wcard {
+  padding: 17px;
+}
+.wdesk .wcard,
+.wdesk .wdraft {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.wdesk .wb {
+  border-radius: 8px;
+}
+.wdesk .wb.solid {
+  color: var(--light);
+}
+.wdesk .wbody .wb:not(.solid, .link, .quiet, .icon),
+.wdesk .wpage .wb:not(.solid, .link, .quiet, .icon, .on, [aria-pressed]) {
+  border-color: var(--stroke);
+}
+.wdesk .wfld {
+  font-size: 13px;
+  font-weight: 600;
+}
+.wdesk .wfld :is(input:not([type="checkbox"]), select, textarea),
+.wdesk .wsearch {
+  border-color: var(--stroke);
+  border-radius: 8px;
+  background: var(--card);
+}
+.wdesk .wsearch:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wdesk .wcheck {
+  min-height: 28px;
+  cursor: pointer;
+}
+.wdesk .wcheck input {
+  flex: none;
+}
+.wdesk :is(button, summary, input, textarea, select) {
+  scroll-margin-block: 12px;
+}
+.wdesk summary {
+  min-height: 26px;
+}
+.wdesk .wsearch input::placeholder {
+  opacity: 1;
+}
+.wdesk .wactive {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.wdesk .wactive .wb {
+  min-height: 30px;
+  padding: 5px 10px;
+}
+.wdesk .wactive[role="alert"] {
+  color: var(--danger);
+  background: var(--card);
+}
+@container (max-width:760px) {
+  .wdesk .wshell {
+    flex-direction: column;
+  }
+  .wdesk .wrail {
+    display: flex;
+    width: 100%;
+    gap: 4px;
+    padding: 6px 12px;
+    align-items: center;
+  }
+  .wdesk .wrail section {
+    display: contents;
+  }
+  .wdesk .wrail :is(.wgroup, .wcaret, .wmodule:not(.frequent)) {
+    display: none;
+  }
+  .wdesk .wrail .wmodule.frequent {
+    justify-content: center;
+    width: auto;
+    flex: auto;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 10px;
+  }
+  .wdesk .wrail .wmodule.frequent span.grow {
+    flex: none;
+  }
+}
+@container (max-width:650px) {
+  .wdesk .wlocation {
+    display: none;
+  }
+  .wdesk .wtop {
+    padding: 7px 10px;
+    min-height: 50px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .wdesk .wactions {
+    gap: 5px;
+  }
+  .wdesk .wb.status {
+    max-width: 48cqw;
+  }
+  .wdesk .wtop .brand strong {
+    display: none;
+  }
+  .wdesk .wrail {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .wdesk .wrail .wb.wmodule {
+    font-size: 13px;
+    min-height: 44px;
+    padding: 6px 3px;
+  }
+  .wdesk .wbody {
+    padding: 14px;
+  }
+  .wdesk .wmodal .whead {
+    padding: 12px 14px;
+  }
+  .wdesk .wbody .wb,
+  .wdesk .wpage .wb,
+  .wdesk .wpage .wcheck,
+  .wdesk .whead .wb {
+    min-height: 44px;
+  }
+  .wdesk .wbody .wrow:not(.wsearch) {
+    flex-wrap: wrap;
+  }
+  .wdesk .wbody .wrow > .grow {
+    min-width: min(132px, 100%);
+  }
+  .wdesk .wmodal .purpose {
+    font-size: 12px;
+  }
+}
+@container (max-width:448px) {
+  .wdesk .wrail .wb.wmodule {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .wdesk .wrail .wmodule svg {
+    width: 16px;
+    height: 16px;
+  }
+  .wdesk .wtop .wb.status {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .wdesk .whead .wmark {
+    display: none;
+  }
+  .wdesk .wtop .brand {
+    display: none;
+  }
+  .wdesk .wactions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wdesk .wtop .wb.status {
+    max-width: 58cqw;
+  }
+  .wdesk .wtop .wb {
+    min-height: 37px;
+  }
+  .wdesk .wmodal h2 {
+    font-size: 19px;
+  }
+}
+
+/* The chat transcript, private suggestions and outgoing editor are different surfaces. */
+.wdesk .wlist {
+  gap: 13px;
+  padding-top: 17px;
+}
+.wdesk .wlist h2 {
+  font-size: 20px;
+}
+.wdesk .wtabs {
+  border-bottom: 1px solid var(--line);
+  gap: 2px;
+}
+.wdesk .wtabs .wb {
+  min-height: 35px;
+  color: var(--dim);
+  padding: 6px 5px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+.wdesk .wtabs .on {
+  font-weight: 680;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: transparent;
+}
+.wdesk .wperson {
+  border-radius: 9px;
+  min-height: 92px;
+}
+.wdesk .wperson.selected {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.wdesk .wperson small,
+.wdesk .tag,
+.wdesk .day {
+  font-size: 12px;
+}
+.wdesk .tag {
+  border-radius: 5px;
+  font-weight: 600;
+}
+.wdesk .gold,
+.wdesk .wdraft {
+  background: color-mix(in srgb, var(--warn) 10%, var(--card));
+  color: var(--warn);
+}
+.wdesk .wdraft {
+  border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--card));
+  padding: 15px 18px;
+}
+.wdesk .wdraft p {
+  color: var(--fg);
+}
+.wdesk .wdraft .wb {
+  background: var(--card);
+  color: var(--fg);
+}
+.wdesk .wdraft .solid {
+  background: var(--button);
+  color: var(--light);
+}
+.wdesk .wthread {
+  padding: 20px 5%;
+  background-size: 21px 21px;
+}
+.wdesk .outgoing {
+  background: color-mix(in srgb, var(--accent) 15%, var(--card));
+}
+.wdesk .whour {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+}
+.wdesk .wchat .whead {
+  gap: 12px;
+  padding-block: 13px;
+  overflow-wrap: anywhere;
+}
+.wdesk .wchat .whead strong {
+  font-size: 16px;
+}
+.wdesk .wchat .whead .quiet {
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 600;
+}
+.wdesk .wchat .wdetails {
+  border-color: var(--stroke);
+}
+.wdesk .wcompose {
+  border-top: 1px solid var(--line);
+  padding: 10px 4% 14px;
+  background: var(--card);
+  max-height: 50%;
+  overflow: auto;
+  flex: none;
+}
+.wdesk .wcompose > * {
+  flex: none;
+}
+.wdesk .wcompose :is(small, summary) {
+  font-size: 12px;
+}
+.wdesk .wcompose summary {
+  font-weight: 500;
+  color: var(--dim);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wdesk .wcompose select,
+.wdesk .wbox {
+  border-color: var(--stroke);
+}
+.wdesk .wbox {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.wdesk .wbox:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wdesk .wcompose .wrow {
+  gap: 6px;
+}
+.wdesk .wcompose .wb.link {
+  background: var(--wash);
+  font-weight: 600;
+}
+.wdesk .wchat .whead > .wb {
+  flex: none;
+}
+.wdesk .wdesk-icon {
+  color: var(--accent);
+}
+/* Clear first steps instead of a decorative splash. */
+.wdesk .wstart {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5cqw;
+  width: min(960px, 100%);
+  align-items: center;
+  text-align: left;
+  flex: none;
+  padding: var(--edge);
+}
+.wdesk .wstart .wgroup {
+  margin: 0;
+  color: var(--accent);
+}
+.wdesk .wintro h1 {
+  font-size: clamp(26px, 3.2cqw, 41px);
+  margin: 12px 0;
+  letter-spacing: -1.3px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.wdesk .wintro p {
+  font-size: 15px;
+  margin-bottom: 22px;
+}
+.wdesk .wstartlist {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+}
+.wdesk .wstartlist .wb {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 18px 15px;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 630;
+}
+.wdesk .wstartlist .wb + .wb {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.wdesk .wstartlist svg {
+  color: var(--accent);
+}
+.wdesk .wstartlist small {
+  font-weight: 450;
+  margin-top: 5px;
+  font-size: 13px;
+}
+/* Configuration: firm page edge, persistent primary action, local index. */
+.wdesk .wpage {
+  width: min(100%, 1010px);
+  padding: 0 var(--edge) 72px;
+  gap: 18px;
+}
+.wdesk .wbar {
+  padding: 20px 0 14px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  min-height: 76px;
+}
+.wdesk .wbar h1 {
+  font-size: 28px;
+  letter-spacing: -0.95px;
+}
+.wdesk .wbar .tag {
+  margin-top: 4px;
+}
+.wdesk .wpage .wbar .solid {
+  font-weight: 620;
+}
+.wdesk main:has(.wbar) {
+  scroll-padding-top: 112px;
+}
+.wdesk .wtitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  line-height: 1.32;
+  letter-spacing: -0.4px;
+  flex-wrap: wrap;
+}
+.wdesk .wtitle + small {
+  margin-top: 5px;
+}
+.wdesk .wtitle svg {
+  color: var(--accent);
+}
+.wdesk [data-area]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.wdesk .wjumps {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.wdesk .wjumps:before {
+  content: "Jump to";
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--dim);
+  margin-right: 3px;
+}
+.wdesk .wjumps .wb.quiet {
+  min-height: 32px;
+  padding: 6px 9px;
+  font-size: 13px;
+  color: var(--info);
+  background: color-mix(in srgb, var(--info) 7%, var(--card));
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--info) 25%, var(--card));
+}
+.wdesk .wjumps .wb.quiet:hover {
+  text-decoration: underline;
+  background: var(--card);
+}
+.wdesk .wpage small,
+.wdesk .wbody small {
+  font-size: 13px;
+}
+.wdesk .wpage > .wcard {
+  padding: 22px 24px;
+  gap: 16px;
+}
+.wdesk .wpage .wauto {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--card);
+  border-color: var(--stroke);
+}
+.wdesk .wauto > .wrow {
+  flex: 1 1 300px;
+  gap: 18px;
+}
+.wdesk .wauto strong {
+  font-size: 18px;
+  letter-spacing: -0.45px;
+}
+.wdesk .wpage .wauto.enabled {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.wdesk .wauto.enabled strong {
+  color: var(--accent);
+}
+.wdesk .wjobchoice,
+.wdesk .wstock p {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 10px 15px;
+}
+.wdesk .wjobchoice .wcheck {
+  font-weight: 630;
+  font-size: 14px;
+}
+.wdesk .wjobchoice small {
+  margin: 2px 0 3px 23px;
+}
+.wdesk .wstock {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.wdesk .wstock p {
+  margin-top: 12px;
+  color: var(--info);
+  font-size: 13px;
+}
+.wdesk .wstock small {
+  margin-top: 5px;
+}
+.wdesk .wcatalogue .wlisting {
+  padding-block: 13px;
+  gap: 9px;
+}
+.wdesk .wlisting strong {
+  font-size: 15px;
+}
+.wdesk .wlisting small {
+  margin-top: 5px;
+}
+.wdesk .tag.usable {
+  background: var(--wash);
+  color: var(--accent);
+}
+.wdesk .wb.danger,
+.wdesk .wpage .wb.danger:not(.solid, .link, .quiet, .icon, .on, [aria-pressed]) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.wdesk .wb.danger:not(:disabled):hover {
+  background: var(--danger);
+  color: var(--card);
+}
+.wdesk .wpage details > summary {
+  font-size: 16px;
+}
+.wdesk .wpage :is(.wfld input, .wfld select, .wfld textarea)::placeholder {
+  opacity: 1;
+}
+.wdesk .wknowledge .wsearch {
+  padding: 4px 12px;
+}
+.wdesk .wknowledge .wmark,
+.wdesk [data-pane="Test chat"] .wmark,
+.wdesk [data-pane="Workflows"] .wmark {
+  background: color-mix(in srgb, var(--info) 10%, var(--card));
+  color: var(--info);
+}
+.wdesk .wknowledge .wblank {
+  min-height: 230px;
+  gap: 10px;
+}
+.wdesk .wmetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr));
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.wdesk .wmetrics .wcard {
+  border: none;
+  border-radius: 0;
+  gap: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.wdesk .wmetrics h2 {
+  font-size: 21px;
+}
+.wdesk [data-area="recovery"] button,
+.wdesk .wcard input::file-selector-button {
+  cursor: pointer;
+  color: var(--fg);
+  border: 1px solid var(--stroke);
+  padding: 8px 12px;
+  background: var(--card);
+  border-radius: 7px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 570;
+}
+.wdesk [data-area="recovery"] button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wdesk .wtoast {
+  max-width: calc(100% - 28px);
+  overflow-wrap: anywhere;
+  background: var(--ink);
+  color: var(--light);
+  border: 1px solid var(--stroke);
+}
+.wdesk .wmenu {
+  scroll-padding-top: 76px;
+}
+@container (max-width:1090px) {
+  .wdesk .wchat .whead {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .wdesk .wchat .whead .wb {
+    padding: 8px;
+  }
+  .wdesk .wpage {
+    padding-inline: 20px;
+  }
+}
+@container (max-width:760px) {
+  .wdesk .wstart {
+    grid-template-columns: 1fr;
+    width: min(510px, 100%);
+    gap: 24px;
+    padding: 24px;
+  }
+  .wdesk .wbar {
+    position: static;
+    padding: 14px 0;
+    gap: 8px;
+  }
+  .wdesk main:has(.wbar) {
+    scroll-padding-top: 0;
+  }
+  .wdesk .wpage {
+    padding-inline: 14px;
+    gap: 12px;
+  }
+  .wdesk .wpage > .wcard {
+    padding: 16px;
+    gap: 13px;
+  }
+  .wdesk .wbar h1 {
+    font-size: 24px;
+  }
+  .wdesk .wjumps {
+    gap: 5px;
+  }
+  .wdesk .wjumps .wb.quiet {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .wdesk .wpage .wtitle {
+    font-size: 17px;
+  }
+  .wdesk .wpage .wgrid.three {
+    grid-template-columns: 1fr;
+  }
+  .wdesk .wbar .wb {
+    padding-inline: 9px;
+  }
+  .wdesk .wchat .whead .wavatar {
+    display: none;
+  }
+  .wdesk .wstart .wrow {
+    align-items: stretch;
+  }
+  .wdesk .wperson small {
+    font-size: 12px;
+  }
+  .wdesk .wbody .wcard {
+    padding: 14px;
+  }
+  .wdesk .wcatalogue .wlisting > .grow {
+    flex: 1 0 100%;
+  }
+}
+@container (max-width:470px) {
+  .wdesk .wchat .wdetails span,
+  .wdesk .wbar .wb svg {
+    display: none;
+  }
+  .wdesk .wchat .whead strong {
+    font-size: 14px;
+  }
+  .wdesk .wcompose {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .wdesk .wpage {
+    padding-inline: 10px;
+  }
+  .wdesk .wbar .wb {
+    font-size: 12px;
+    flex: auto;
+    padding-inline: 7px;
+  }
+  .wdesk .wstart {
+    padding: 16px;
+  }
+  .wdesk .whead .wb {
+    gap: 4px;
+  }
+  .wdesk .wcheck input {
+    width: 19px;
+    height: 19px;
+  }
+  .wdesk .wtabs .wb {
+    padding-inline: 3px;
+  }
+  .wdesk .wlist {
+    padding-inline: 8px;
+  }
+  .wdesk .wthread {
+    padding-inline: 12px;
+  }
+  .wdesk .wcompose .wrow {
+    flex-wrap: wrap;
+  }
+  .wdesk .wcompose .wrow .grow {
+    display: none;
+  }
+  .wdesk .wcompose .wbox.wrow {
+    flex-wrap: nowrap;
+  }
+  .wdesk .wbox.wrow .grow {
+    display: block;
+  }
+  .wdesk .wcompose .wb.icon {
+    padding: 6px;
+  }
+  .wdesk .wcompose .wrow {
+    gap: 4px;
+  }
+  .wdesk .wpage .wjumps:before {
+    display: none;
+  }
+  .wdesk .wstartlist .wb {
+    padding: 13px;
+  }
+  .wdesk .wmodal .wbody .wgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 540px) {
+  .wdesk .wbar {
+    position: static;
+  }
+  .wdesk .whead {
+    padding-block: 7px;
+  }
+  .wdesk .wcompose {
+    max-height: 45%;
+  }
+  .wdesk .wrail .wmodule {
+    min-height: 31px;
+  }
+  .wdesk .wlist {
+    padding-block: 6px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdesk .wb {
+    transition: none;
+  }
+}
+
+.wdesk .wed47,
+.wdesk .wcustom47,
+.wdesk .wempty47,
+.wdesk .wed47 fieldset {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+}
+.wdesk .wed47 fieldset,
+.wdesk .wcustom47,
+.wdesk .wempty47 {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+  background: var(--bg);
+}
+.wdesk .wed47 legend {
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: 670;
+  color: var(--accent);
+  background: var(--wash);
+  border-radius: 6px;
+}
+.wdesk .wed47 h3,
+.wdesk .wcatalogue h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.25px;
+}
+.wdesk .wcatalogue .wfilters47 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(178px, 100%), 1fr));
+  gap: 12px;
+}
+.wdesk .wcustom47,
+.wdesk .wempty47 {
+  gap: 8px;
+}
+.wdesk .wempty47 {
+  justify-items: center;
+  text-align: center;
+  padding: 26px 16px;
+  border-style: dashed;
+}
+.wdesk .wempty47 svg {
+  color: var(--accent);
+}
+.wdesk .wcatalogue .wlisting,
+.wdesk .wed47,
+.wdesk .wcatalogue code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.wdesk .wcatalogue code {
+  background: var(--soft);
+  font-size: 12px;
+  padding: 12px;
+  border-radius: 10px;
+}
+.wdesk .wcatalogue .thumb {
+  height: 50px;
+  width: 58px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.wdesk .wed47 .wfld,
+.wdesk .wfilters47 .wfld,
+.wdesk .wed47 input,
+.wdesk .wcatalogue select {
+  min-width: 0;
+  max-width: 100%;
+}
+@container (max-width:650px) {
+  .wdesk .wed47 fieldset {
+    padding: 12px;
+  }
+  .wdesk .wed47 .wgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wdesk .wed47 legend {
+    max-width: 95%;
+  }
+  .wdesk .wfilters47 {
+    gap: 8px;
+  }
+}
+
+.wdesk .wcounterparty {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.wdesk .wcounterparty select {
+  width: 48%;
+  max-width: 310px;
+  min-width: 0;
+}
+
+.wdesk .wmodulepage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--bg);
+}
+.wdesk .wmodulepage > .whead {
+  flex: none;
+  padding: 16px 22px;
+  gap: 13px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.wdesk .wmodulepage h2 {
+  font-size: 22px;
+}
+.wdesk .wmodulepage > .wbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-inline: max(22px, calc((100% - 940px)/2));
+  scroll-padding-top: 80px;
+}
+.wdesk .wmodulepage .wstack > * {
+  flex-shrink: 0;
+}
+.wdesk .wmodulepage > .wbody > * {
+  flex-shrink: 0;
+}
+@container (max-width:650px) {
+  .wdesk .wmodulepage > .whead {
+    padding: 10px;
+  }
+  .wdesk .wmodulepage .purpose {
+    display: none;
+  }
+  .wdesk .wmodulepage > .wbody {
+    padding: 12px;
+  }
+  .wdesk .wmodulepage h2 {
+    font-size: 18px;
+  }
+}
+
+.wdesk .wcrumb {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--dim);
+}
+.wdesk .wrail {
+  padding: 8px 9px 0;
+  scroll-padding-block: 10px 98px;
+}
+.wdesk .wrail .wmodule {
+  min-height: 33px;
+  height: auto;
+  padding: 6px 9px;
+  margin: 0;
+}
+.wdesk .wrail .wgroup {
+  margin: 5px 9px 4px;
+  font-size: 10px;
+}
+.wdesk .wrail section + section {
+  margin-top: 5px;
+  padding-top: 4px;
+}
+.wdesk .wcollapse {
+  width: 100%;
+  background: none;
+  color: var(--rail-text);
+  border: none;
+  justify-content: flex-start;
+  font-size: 12px;
+  min-height: 28px;
+}
+.wdesk .wrail section:last-child {
+  position: sticky;
+  bottom: 0;
+  background: var(--ink);
+  z-index: 2;
+  padding-bottom: 8px;
+}
+.wdesk .wrail section:last-child .wgroup {
+  display: none;
+}
+.wdesk .whub {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.wdesk .whub > * + * {
+  border-top: 1px solid var(--line);
+}
+.wdesk .whub .whublink {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 0;
+  border-inline: none;
+  border-bottom: 0;
+  justify-content: flex-start;
+  gap: 15px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.wdesk .whublink small {
+  display: block;
+  margin-top: 4px;
+}
+.wdesk .whub > .wrow {
+  padding-right: 12px;
+}
+.wdesk .whub .whublink:first-child {
+  border-top: 0;
+}
+.wdesk .whub .whublink:hover {
+  background: var(--wash);
+}
+@container (min-width:761px) {
+  .wdesk .wrail.compact {
+    width: 60px;
+  }
+  .wdesk .wrail.compact :is(.wgroup, .wcaret, span) {
+    display: none;
+  }
+  .wdesk .wrail.compact .wb {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+@container (min-width:761px) and (max-width:1030px) {
+  .wdesk .wrail {
+    width: 58px;
+  }
+  .wdesk .wrail :is(.wgroup, .wcaret, span, .wcollapse) {
+    display: none;
+  }
+  .wdesk .wrail .wb.wmodule {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .wdesk .wcrumb {
+    display: none;
+  }
+}
+@container (max-width:760px) {
+  .wdesk .wcollapse,
+  .wdesk .wcrumb {
+    display: none;
+  }
+  .wdesk .wrail {
+    padding: 4px 6px;
+    scroll-padding: 0;
+  }
+  .wdesk .wrail section:last-child {
+    position: static;
+  }
+}
+
+.wdesk .wmodulepage {
+  flex: 1;
+  width: 100%;
+}
+.wdesk .wjumps {
+  position: sticky;
+  z-index: 2;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  background: var(--bg);
+  padding: 6px 1px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.wdesk .wjumps:before {
+  display: none;
+}
+.wdesk .wjumps .wb.quiet {
+  flex: none;
+  white-space: nowrap;
+}
+.wdesk .wjumps .wb.quiet[aria-current] {
+  background: var(--button);
+  color: white;
+}
+.wdesk .wpage .wbar {
+  z-index: 3;
+}
+.wdesk main {
+  min-width: 0;
+}
+.wdesk .wmodulepage > .wbody {
+  padding-top: 0;
+}
+.wdesk .wcounterparty {
+  top: 0;
+}
+.wdesk .wmodulepage > .wbody:not(:has(.wcounterparty)) {
+  padding-top: 16px;
+}
+
+.wdesk .wpage .wbar {
+  position: sticky;
+  top: 0;
+  min-height: 56px;
+  padding: 9px 0;
+}
+.wdesk .wsettings .wbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.wdesk .wsettings .wbar .grow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wdesk .wsettings .wbar .wb {
+  width: auto;
+  flex: none;
+  white-space: nowrap;
+}
+@container (max-width:650px) {
+  .wdesk .wpage .wbar h1 {
+    font-size: 19px;
+  }
+  .wdesk .wpage .wbar .wb {
+    padding: 6px 8px;
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .wdesk .wpage .wbar .wb svg {
+    display: none;
+  }
+  .wdesk .wpage .wbar .grow {
+    width: auto;
+    flex-basis: auto;
+    min-width: 0;
+  }
+  .wdesk .wpage .wbar p {
+    display: none;
+  }
+  .wdesk .wsettings .wbar .solid {
+    margin-left: auto;
+  }
+}
+
+@container (min-width:761px) {
+  .wdesk .wrail {
+    display: flex;
+    flex-direction: column;
+  }
+  .wdesk .wrail > section {
+    flex: none;
+  }
+  .wdesk .wrail section:last-child {
+    margin-top: auto;
+  }
+  .wdesk .wrail section:nth-last-child(2) {
+    padding-bottom: 8px;
+  }
+}
+.wdesk .whub > .whublink {
+  border-color: var(--line);
+}
+.wdesk .wmodulepage > .wbody > h3:first-child {
+  border: 0;
+  margin-top: 0;
+  padding-top: 2px;
+}
+
+.wdesk [data-pane="Bookings"] > .wbody:after {
+  content: "";
+  display: block;
+  flex: 0 0 var(--end-gap, 0px);
+}
+.wdesk [data-pane="Bookings"] .wjumps {
+  gap: 5px;
+}
+.wdesk [data-pane="Bookings"] .wcounterparty {
+  border-radius: 0;
+}
+.wdesk .whub .whublink {
+  border-top-color: var(--line);
+}
+.wdesk .wcal fieldset {
+  min-width: 0;
+  border: 1px solid var(--ui-stroke-secondary, currentColor);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wdesk .wcal {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.wdesk .wcal select,
+.wdesk .wcal .wb {
+  max-width: 100%;
+  white-space: normal;
+}
+.wdesk .wcal [aria-pressed="true"] {
+  outline: 2px solid currentColor;
+}
+.wdesk .wcompose details[open] {
+  max-height: 140px;
+  overflow: auto;
+}
+
+.wdesk .wcal {
+  container-type: inline-size;
+}
+.wdesk .wcal fieldset.wcedit {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.wdesk .wcsetup,
+.wdesk .wcstack {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wdesk .wcsummary,
+.wdesk .wcfooter,
+.wdesk .wcpresets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wdesk .wcsummary {
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+.wdesk .wcsummary .wcheck {
+  font-weight: 650;
+  font-size: 15px;
+}
+.wdesk .wcnav,
+.wdesk .wcdays,
+.wdesk .wcpair {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.wdesk .wcnav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.wdesk .wcpair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wdesk .wcal .wcsetup .wb {
+  min-height: 40px;
+  line-height: 1.25;
+}
+.wdesk .wcal :is(.wcdays, .wcnav) .wb {
+  padding: 5px 1px;
+  outline-offset: 1px;
+  white-space: nowrap;
+}
+.wdesk .wcal :is(.wcdays, .wcnav) .wb[aria-pressed]:not(:focus-visible) {
+  outline: none;
+}
+.wdesk .wcal .wcsetup .wcnav .wb {
+  background: transparent;
+  color: var(--dim);
+  border-color: transparent;
+}
+.wdesk .wcal .wcsetup .wcnav [aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 3px var(--line);
+  color: var(--accent);
+  font-weight: 700;
+}
+.wdesk .wcal .wcsetup .wcdays [aria-pressed="true"] {
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--light);
+}
+.wdesk .wcal .wcsetup .wcpresets .wb {
+  padding: 3px 4px;
+  color: var(--accent);
+  min-height: 32px;
+}
+.wdesk .wcal .wcsetup .wcpresets .wb:hover {
+  text-decoration: underline;
+}
+.wdesk .wcfooter {
+  justify-content: flex-end;
+  padding: 10px 0 4px;
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  z-index: 2;
+}
+.wdesk .wcsetup :is(input, select, button, summary) {
+  scroll-margin-block: 75px 85px;
+}
+@container (max-width:530px) {
+  .wdesk .wcfooter small {
+    flex-basis: 100%;
+  }
+  .wdesk .wcsetup .wcdays {
+    gap: 4px;
+  }
+  .wdesk .wcal .wcsetup .wb {
+    min-height: 44px;
+  }
+  .wdesk .wcal .wcsetup .wcpresets .wb {
+    min-height: 44px;
+  }
+  .wdesk .wcal .wcsetup .wcdays .wb {
+    font-size: 12px;
+  }
+  .wdesk .wcpair:has(select) {
+    grid-template-columns: 1fr;
+  }
+  .wdesk .wcpair {
+    gap: 8px;
+  }
+}
+@container (max-width:331px) {
+  .wdesk .wcsetup .wcdays {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .wdesk .wcfooter small {
+    display: none;
+  }
+  .wdesk .wcal .wcfooter .wb {
+    padding: 6px 8px;
+  }
+}
+
+.wdesk .wcdate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.wdesk .wcsetup details {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.wdesk .wcsetup summary {
+  font-weight: 600;
+  line-height: 1.4;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--fg);
+}
+.wdesk .wcsetup details[open] summary {
+  color: var(--accent);
+}
+.wdesk .wcsetup details .wcpair {
+  margin-bottom: 10px;
+}
+.wdesk .wcsetup .wfld input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.wdesk .wcsetup .wcpair {
+  align-items: end;
+}
+.wdesk .wcsetup .wcpair .wfld {
+  justify-content: flex-end;
+}
+@container (max-width:440px) {
+  .wdesk .wcsetup .wcstack:has(.wcdate) .wcpair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wdesk .wcsource {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+}
+.wdesk .wcsource .wrow > .grow {
+  flex: 1 1 150px;
+}
+.wdesk .wcsetup p,
+.wdesk .wcsetup small {
+  color: var(--dim);
+  line-height: 1.5;
+  font-size: 13px;
+}
+.wdesk .wcsetup .wcsource .wfld {
+  max-width: 100%;
+}
+.wdesk .wcsetup .wcsource .wcheck {
+  overflow-wrap: anywhere;
+}
+
+.wdesk .wcerror {
+  flex: 1 0 100%;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--soft);
+  padding: 8px;
+  border-radius: 8px;
+}
+.wdesk .wcfooter:has(.wcerror) small {
+  display: none;
+}
+.wdesk .wcsetup :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wdesk .wcal .wcsetup .wcdays .wb {
+  min-height: 44px;
+}
+.wdesk .wcal {
+  scroll-margin-top: 68px;
+}
+@container (max-width:360px) {
+  .wdesk .wcal .wctitle {
+    display: none;
+  }
+  .wdesk .wcal > .wrow:first-child > .wb {
+    width: 100%;
+  }
+  .wdesk .wcal .wcsetup .wcpresets {
+    gap: 4px;
+  }
+  .wdesk .wcal .wcsetup .wcpresets .wb {
+    padding-inline: 3px;
+  }
+}
+@container (max-width:530px) {
+  .wdesk .wcal .wcsetup .wcfooter small {
+    display: none;
+  }
+  .wdesk .wcstack > .wrow:has(.wcpresets) {
+    gap: 0;
+  }
+  .wdesk .wcstack > .wrow:has(.wcpresets) b {
+    flex-basis: 100%;
+  }
+}
+
+.wdesk .wgsetup {
+  gap: 14px;
+  line-height: 1.45;
+  padding: 4px 0;
+}
+.wdesk .wgsetup strong {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.wdesk .wgsetup p,
+.wdesk .wgsetup small {
+  color: var(--dim);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wdesk .wgsetup textarea {
+  min-height: 92px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--card);
+  color: var(--fg);
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 12px;
+}
+.wdesk .wgsetup details {
+  border-block-start: 1px solid var(--line);
+  padding-top: 6px;
+}
+.wdesk .wgsetup summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 8px 0;
+}
+.wdesk .wgsetup .wb {
+  min-height: 44px;
+}
+.wdesk .wgweek {
+  display: grid;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wdesk .wgday {
+  display: grid;
+  grid-template-columns: 38px minmax(50px, 1fr) 148px 58px;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  font-size: 14px;
+}
+.wdesk .wgday > small {
+  text-align: right;
+}
+.wdesk .wgtrack {
+  height: 10px;
+  background: var(--soft);
+  position: relative;
+  border-radius: 4px;
+}
+.wdesk .wgtrack i {
+  position: absolute;
+  border-radius: 3px;
+  background: var(--accent);
+  height: 100%;
+  min-width: 2px;
+}
+.wdesk .wgrules {
+  display: grid;
+  gap: 7px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  font-size: 14px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+@container (max-width:460px) {
+  .wdesk .wgday {
+    grid-template-columns: 30px 1fr auto;
+    gap: 4px 10px;
+  }
+  .wdesk .wgtrack {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 5px;
+  }
+  .wdesk .wgsetup .wb,
+  .wdesk .wgsetup summary {
+    min-height: 44px;
+  }
+  .wdesk .wgsetup strong {
+    font-size: 17px;
+  }
+}
