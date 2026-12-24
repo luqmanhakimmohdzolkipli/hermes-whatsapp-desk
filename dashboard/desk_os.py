@@ -39,15 +39,21 @@ def safe(path, mask=0o077, opened=None):
         token = sec.OpenProcessToken(win32api.GetCurrentProcess(), nt.TOKEN_QUERY)
         try:
             user = sec.GetTokenInformation(token, sec.TokenUser)[0]
+            default_owner = sec.GetTokenInformation(token, sec.TokenOwner)
         finally:
             token.Close()
         sd = sec.GetNamedSecurityInfo(str(path), sec.SE_FILE_OBJECT,
             sec.OWNER_SECURITY_INFORMATION | sec.DACL_SECURITY_INFORMATION)
         acl = sd.GetSecurityDescriptorDacl()
-        if sd.GetSecurityDescriptorOwner() != user or acl is None:
+        # Elevated Windows tokens may create files owned by Administrators.
+        # Only accept that owner when the active token itself defaults to it.
+        admins = sec.ConvertStringSidToSid("S-1-5-32-544")
+        owner = sd.GetSecurityDescriptorOwner()
+        if acl is None or (owner != user and not (owner == admins and default_owner == admins)):
             return False
-        trusted = (user, sec.ConvertStringSidToSid("S-1-5-18"),
-                   sec.ConvertStringSidToSid("S-1-5-32-544"))
+        # Python's 0700 DACL uses OWNER RIGHTS. Its scope is the owner checked above.
+        trusted = (user, admins, sec.ConvertStringSidToSid("S-1-5-18"),
+                   sec.ConvertStringSidToSid("S-1-3-4"))
         for i in range(acl.GetAceCount()):
             header, rights, sid = acl.GetAce(i)
             if header[0] == sec.ACCESS_DENIED_ACE_TYPE:
